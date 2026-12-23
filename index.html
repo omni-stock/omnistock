@@ -163,7 +163,15 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 
     <div class="cart-box hidden" id="cartSection">
       <div class="section-title" style="margin-top:0">🧾 Vente en cours</div>
-      <div class="field"><label>Client (optionnel)</label><input type="text" id="clientName" placeholder="Nom du client"></div>
+      <div class="field">
+  <label>Client (optionnel)</label>
+  <input type="text" id="clientName" placeholder="Nom du client">
+</div>
+<div class="field">
+  <label>Numéro WhatsApp client</label>
+  <input type="tel" id="clientPhone" placeholder="034 82 501 10">
+</div>
+<button class="btn btn-ghost" id="waCartBtn">📱 Envoyer la facture par WhatsApp</button>
       <div id="cartList"></div>
       <div class="cart-total"><span>Total</span><span id="cartTotal">0 Ar</span></div>
       <button class="btn btn-primary" id="checkoutBtn">💳 Payer &amp; Reçu PDF</button>
@@ -534,6 +542,40 @@ document.getElementById('confirmPayBtn').onclick=async()=>{
     try{makePDF(recId,total,snapCart,new Date(now).toLocaleString('fr-FR'),selectedPayMethod);}catch(e){toast('⚠️ PDF: mode Navigateur requis');}
   }catch(e){toast('❌ '+e.message);}
 };
+  function buildReceiptText(recId,total,items,dateStr,payMethod,client){
+  const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
+  let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
+  t+='Recu: '+recId+'\n';
+  t+='Date: '+dateStr+'\n';
+  if(client) t+='Client: '+client+'\n';
+  t+='-------------------\n';
+  items.forEach(it=>{
+    t+=it.name+' x'+it.qty+' = '+fmt(it.price*it.qty)+'\n';
+  });
+  t+='-------------------\n';
+  t+='*TOTAL: '+fmt(total)+'*\n';
+  t+='Paiement: '+pm;
+  return t;
+}
+function openWA(phone,text){
+  let ph=(phone||'').replace(/\D/g,'');
+  if(!ph){toast('⚠️ Numéro WhatsApp manquant');return;}
+  if(ph.startsWith('0')) ph='261'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(text),'_blank');
+}
+function sendCartWhatsApp(){
+  if(!cart.length){toast('Panier vide');return;}
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const recId='REC-'+Date.now().toString(36).toUpperCase();
+  const txt=buildReceiptText(recId,total,cart,new Date().toLocaleString('fr-FR'),'cash',document.getElementById('clientName').value);
+  openWA(document.getElementById('clientPhone').value,txt);
+}
+function sendSaleWhatsApp(id){
+  const s=salesCache.find(x=>x.id===id);if(!s)return;
+  const txt=buildReceiptText(s.receiptId,s.total,s.items||[],new Date(s.date||0).toLocaleString('fr-FR'),s.paymentMethod||'cash',s.client||'');
+  openWA(s.clientPhone||'',txt);
+}
+document.getElementById('waCartBtn').onclick=sendCartWhatsApp; 
 function makePDF(recId,total,items,dateStr,payMethod){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
   const M=40,W=595;let y=60;
