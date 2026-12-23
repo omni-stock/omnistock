@@ -534,7 +534,7 @@ document.getElementById('confirmPayBtn').onclick=async()=>{
     const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
     const recId='REC-'+Date.now().toString(36).toUpperCase();
     const now=Date.now();
-    await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
+    await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',clientPhone:document.getElementById('clientPhone').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
     const snapCart=cart.map(c=>({...c}));
     cart=[];document.getElementById('clientName').value='';renderCart();
     document.getElementById('payModal').classList.remove('on');
