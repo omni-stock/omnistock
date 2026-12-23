@@ -42,6 +42,8 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .section-title{font-size:16px;font-weight:700;margin:18px 0 12px;display:flex;justify-content:space-between;align-items:center}
 .add-form,.cart-box,.sales-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.input-group{display:flex;gap:8px;align-items:center}
+.input-group select{padding:11px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px}
 .prod{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;transition:.3s}
 .prod.alert{border:2px solid var(--red);background:#2a1015;animation:blink 1.2s infinite;box-shadow:0 0 12px rgba(239,68,68,.4)}
 @keyframes blink{0%,100%{border-color:var(--red);box-shadow:0 0 8px rgba(239,68,68,.3)}50%{border-color:#ff6b6b;box-shadow:0 0 20px rgba(239,68,68,.7)}}
@@ -157,7 +159,26 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
         <div class="field"><label>Catégorie</label><input type="text" id="pCat" placeholder="Ex: Épices"></div>
         <div class="field"><label>Prix (Ar)</label><input type="number" id="pPrice" placeholder="180000"></div>
       </div>
-      <div class="field"><label>Quantité en stock</label><input type="number" id="pStock" placeholder="10"></div>
+      <div class="field">
+  <label>Quantité en stock</label>
+  <div class="input-group">
+    <input type="number" id="pStock" placeholder="10" style="flex:1">
+    <select id="pUnit">
+      <option value="pcs">Pièce(s)</option>
+      <option value="kg">Kilo(s)</option>
+      <option value="g">Gramme(s)</option>
+      <option value="L">Litre(s)</option>
+      <option value="ml">Millilitre(s)</option>
+      <option value="sac">Sac(s)</option>
+      <option value="carton">Carton(s)</option>
+      <option value="caisse">Caisse(s)</option>
+      <option value="bot">Bouteille(s)</option>
+      <option value="sachet">Sachet(s)</option>
+      <option value="m">Mètre(s)</option>
+      <option value="paire">Paire(s)</option>
+    </select>
+  </div>
+      </div>
       <button class="btn btn-primary" id="addBtn">Enregistrer le produit</button>
     </div>
 
@@ -453,12 +474,12 @@ function listenProducts(){
 function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
 document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
-  const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value);
+  const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
   if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
-    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price});toast('✅ Stock mis à jour (+ '+stock+')');}
-    else{await db.collection('products').add({name,category:cat,price,stock,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
+    await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
+    else{await db.collection('products').add({name,category:cat,price,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
     pName.value=pCat.value=pPrice.value=pStock.value='';
   }catch(e){toast('❌ '+e.message);}
 };
