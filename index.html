@@ -16,8 +16,10 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .auth-card .sub{color:var(--muted);text-align:center;font-size:14px;margin-bottom:22px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:5px}
-.field input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;font-size:15px}
-.field input:focus{border-color:var(--accent)}
+.field input,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;font-size:15px}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.input-group{display:flex;gap:8px;align-items:center}
+.input-group select{width:120px}
 .btn{width:100%;padding:12px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px;margin-top:6px}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-ghost{background:none;color:var(--accent);border:1px solid var(--border)}
@@ -42,8 +44,6 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .section-title{font-size:16px;font-weight:700;margin:18px 0 12px;display:flex;justify-content:space-between;align-items:center}
 .add-form,.cart-box,.sales-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.input-group{display:flex;gap:8px;align-items:center}
-.input-group select{padding:11px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px}
 .prod{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;transition:.3s}
 .prod.alert{border:2px solid var(--red);background:#2a1015;animation:blink 1.2s infinite;box-shadow:0 0 12px rgba(239,68,68,.4)}
 @keyframes blink{0%,100%{border-color:var(--red);box-shadow:0 0 8px rgba(239,68,68,.3)}50%{border-color:#ff6b6b;box-shadow:0 0 20px rgba(239,68,68,.7)}}
@@ -69,7 +69,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .sale .meta{font-size:12px;color:var(--muted);margin-top:3px}
 .sale .amt{font-weight:800;color:var(--green);text-align:right;flex-shrink:0}
 .sale .amt .l{font-size:10px;color:var(--muted);font-weight:400}
-.sale .act{flex-shrink:0}
+.sale .act{flex-shrink:0;display:flex;gap:6px}
 .sale .act button{width:38px;height:34px;border:none;border-radius:6px;background:var(--bg3);color:var(--text);cursor:pointer;font-size:15px}
 .topitem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
 .topitem .bar{height:6px;background:var(--accent);border-radius:3px;margin-top:4px}
@@ -109,8 +109,8 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .badge-plan.free{background:var(--bg3);color:var(--muted)}
 .badge-plan.pro{background:var(--green);color:#fff}
 .badge-plan.business{background:var(--orange);color:#fff}
-</style>
-<body>
+  </style>
+  <body>
 <div id="err"></div>
 <div id="loading">Chargement de Firebase…</div>
 
@@ -160,39 +160,33 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
         <div class="field"><label>Prix (Ar)</label><input type="number" id="pPrice" placeholder="180000"></div>
       </div>
       <div class="field">
-  <label>Quantité en stock</label>
-  <div class="input-group">
-    <input type="number" id="pStock" placeholder="10" style="flex:1">
-    <select id="pUnit">
-      <option value="pcs">Pièce(s)</option>
-      <option value="kg">Kilo(s)</option>
-      <option value="g">Gramme(s)</option>
-      <option value="L">Litre(s)</option>
-      <option value="ml">Millilitre(s)</option>
-      <option value="sac">Sac(s)</option>
-      <option value="carton">Carton(s)</option>
-      <option value="caisse">Caisse(s)</option>
-      <option value="bot">Bouteille(s)</option>
-      <option value="sachet">Sachet(s)</option>
-      <option value="m">Mètre(s)</option>
-      <option value="paire">Paire(s)</option>
-    </select>
-  </div>
+        <label>Quantité en stock</label>
+        <div class="input-group">
+          <input type="number" id="pStock" placeholder="10" style="flex:1">
+          <select id="pUnit">
+            <option value="pcs">Pièce(s)</option>
+            <option value="kg">Kilo(s)</option>
+            <option value="g">Gramme(s)</option>
+            <option value="L">Litre(s)</option>
+            <option value="ml">Millilitre(s)</option>
+            <option value="sac">Sac(s)</option>
+            <option value="carton">Carton(s)</option>
+            <option value="caisse">Caisse(s)</option>
+            <option value="bot">Bouteille(s)</option>
+            <option value="sachet">Sachet(s)</option>
+            <option value="m">Mètre(s)</option>
+            <option value="paire">Paire(s)</option>
+          </select>
+        </div>
       </div>
       <button class="btn btn-primary" id="addBtn">Enregistrer le produit</button>
     </div>
 
     <div class="cart-box hidden" id="cartSection">
       <div class="section-title" style="margin-top:0">🧾 Vente en cours</div>
-      <div class="field">
-  <label>Client (optionnel)</label>
-  <input type="text" id="clientName" placeholder="Nom du client">
-</div>
-<div class="field">
-  <label>Numéro WhatsApp client</label>
-  <input type="tel" id="clientPhone" placeholder="034 82 501 10">
-</div>
-<button class="btn btn-ghost" id="waCartBtn">📱 Envoyer la facture par WhatsApp</button>
+      <div class="field"><label>Client (optionnel)</label><input type="text" id="clientName" placeholder="Nom du client"></div>
+      <div class="field"><label>Numéro WhatsApp</label><input type="tel" id="clientPhone" placeholder="034 82 501 10"></div>
+      <button class="btn btn-ghost" id="waCartBtn">📱 Envoyer la facture par WhatsApp</button>
       <div id="cartList"></div>
       <div class="cart-total"><span>Total</span><span id="cartTotal">0 Ar</span></div>
       <button class="btn btn-primary" id="checkoutBtn">💳 Payer &amp; Reçu PDF</button>
@@ -201,6 +195,11 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 
     <div class="section-title">🗂 Mes produits</div>
     <div id="prodList"><div class="empty">Aucun produit.</div></div>
+    
+    <div class="sales-card">
+      <div class="section-title" style="margin-top:0">🔮 Prévisions de réappro</div>
+      <div id="predList"><div class="empty">Pas assez de données.</div></div>
+    </div>
   </div>
 
   <div id="viewSales" class="wrap hidden">
@@ -352,13 +351,13 @@ let selectedPayMethod=null, selectedPlan='pro';
 const REORDER_THRESHOLD = 5;
 const FREE_PRODUCT_LIMIT = 9;
 const CREATOR_EMAIL = 'rahaingomalalasynah@gmail.com';
-const OMNISTOCK_MVOLA = '0348250110';
 
 function fmt(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n||0))+' Ar';}
 function esc(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 function ascii(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
 function showScreen(s){['authScreen','appScreen','loading'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(s).classList.remove('hidden');}
+
 function loadPayConfig(){
   try{const s=localStorage.getItem('omni_pay_config');if(s)payConfig=JSON.parse(s);}catch(e){}
   document.getElementById('cfgMvola').value=payConfig.mvola||'';
@@ -455,32 +454,60 @@ auth.onAuthStateChanged(user=>{
     switchTab('stock');
   } else {if(unsubProducts)unsubProducts();if(unsubSales)unsubSales();showScreen('authScreen');}
 });
-function listenProducts(){
+  function listenProducts(){
   if(unsubProducts)unsubProducts();
   unsubProducts=db.collection('products').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
     const list=document.getElementById('prodList');
     productsCache=[];snap.forEach(d=>productsCache.push({id:d.id,...d.data()}));
     productsCache.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    if(!productsCache.length){list.innerHTML='<div class="empty">Aucun produit.</div>';updateStats([]);updateUpgradeBanner();return;}
+    if(!productsCache.length){list.innerHTML='<div class="empty">Aucun produit.</div>';updateStats([]);updateUpgradeBanner();renderPredictions();return;}
     list.innerHTML=productsCache.map(p=>{
       const isLow = p.stock < REORDER_THRESHOLD;
-      return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock}</div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button></div></div>`;
+      return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button></div></div>`;
     }).join('');
-    updateStats(productsCache);updateUpgradeBanner();
+    updateStats(productsCache);updateUpgradeBanner();renderPredictions();
     const low=productsCache.filter(p=>p.stock<REORDER_THRESHOLD);
     if(low.length>0 && userSubscription!=='free')toast('⚠️ '+low.length+' produit(s) en stock faible');
   },err=>toast('⚠️ '+err.message));
 }
 function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
+
+function renderPredictions(){
+  const el=document.getElementById('predList');
+  if(!el)return;
+  if(!productsCache.length){el.innerHTML='<div class="empty">Ajoutez des produits.</div>';return;}
+  const week=Date.now()-7*86400000;
+  const sold={};
+  salesCache.forEach(s=>{
+    if((s.date||0)>=week){
+      (s.items||[]).forEach(it=>{sold[it.name]=(sold[it.name]||0)+it.qty;});
+    }
+  });
+  const rows=productsCache.map(p=>{
+    const v7=sold[p.name]||0;
+    const vDay=v7/7;
+    const stock=p.stock||0;
+    if(vDay<=0)return null;
+    const days=stock/vDay;
+    let msg,color;
+    if(days<3){msg='⚠️ Commander ('+Math.ceil(days)+'j)';color='var(--red)';}
+    else if(days<7){msg='🟠 Bientôt ('+Math.ceil(days)+'j)';color='var(--orange)';}
+    else{msg='✅ OK ('+Math.ceil(days)+'j)';color='var(--green)';}
+    return {name:p.name,stock,vDay,msg,color};
+  }).filter(r=>r).sort((a,b)=>(a.stock/a.vDay)-(b.stock/b.vDay));
+  if(!rows.length){el.innerHTML='<div class="empty">Vends quelques produits pour voir les prévisions.</div>';return;}
+  el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
+}
+
 document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
   const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
   if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
-    await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
+    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
     else{await db.collection('products').add({name,category:cat,price,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
-    pName.value=pCat.value=pPrice.value=pStock.value='';
+    pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value='';
   }catch(e){toast('❌ '+e.message);}
 };
 window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)+d)});}catch(e){toast('❌ '+e.message);}};
@@ -488,7 +515,7 @@ window.delProduct=async(id)=>{if(!confirm('Supprimer ce produit ?'))return;try{a
 window.openSale=(id)=>{
   const p=productsCache.find(x=>x.id===id);if(!p)return;saleTarget=p;
   document.getElementById('saleTitle').textContent='Vendre : '+p.name;
-  document.getElementById('saleMax').textContent='Stock dispo : '+p.stock+' — Prix : '+fmt(p.price);
+  document.getElementById('saleMax').textContent='Stock dispo : '+p.stock+' '+(p.unit||'pcs')+' — Prix : '+fmt(p.price);
   const q=document.getElementById('saleQty');q.value='1';q.max=p.stock;
   document.getElementById('saleModal').classList.add('on');
 };
@@ -512,6 +539,40 @@ function renderCart(){
 }
 window.rmCart=(i)=>{cart.splice(i,1);renderCart();};
 document.getElementById('cartClearBtn').onclick=()=>{cart=[];renderCart();};
+
+function buildReceiptText(recId,total,items,dateStr,payMethod,client){
+  const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
+  let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
+  t+='Recu: '+recId+'\n';
+  t+='Date: '+dateStr+'\n';
+  if(client)t+='Client: '+client+'\n';
+  t+='-------------------\n';
+  items.forEach(it=>{t+=it.name+' x'+it.qty+' = '+fmt(it.price*it.qty)+'\n';});
+  t+='-------------------\n';
+  t+='*TOTAL: '+fmt(total)+'*\n';
+  t+='Paiement: '+pm;
+  return t;
+}
+function openWA(phone,text){
+  let ph=(phone||'').replace(/\D/g,'');
+  if(!ph){toast('⚠️ Numéro WhatsApp manquant');return;}
+  if(ph.startsWith('0'))ph='261'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(text),'_blank');
+}
+function sendCartWhatsApp(){
+  if(!cart.length){toast('Panier vide');return;}
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const recId='REC-'+Date.now().toString(36).toUpperCase();
+  const txt=buildReceiptText(recId,total,cart,new Date().toLocaleString('fr-FR'),'cash',document.getElementById('clientName').value);
+  openWA(document.getElementById('clientPhone').value,txt);
+}
+function sendSaleWhatsApp(id){
+  const s=salesCache.find(x=>x.id===id);if(!s)return;
+  const txt=buildReceiptText(s.receiptId,s.total,s.items||[],new Date(s.date||0).toLocaleString('fr-FR'),s.paymentMethod||'cash',s.client||'');
+  openWA(s.clientPhone||'',txt);
+}
+document.getElementById('waCartBtn').onclick=sendCartWhatsApp;
+
 document.getElementById('checkoutBtn').onclick=()=>{
   if(!cart.length){toast('Panier vide');return;}
   if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
@@ -557,46 +618,12 @@ document.getElementById('confirmPayBtn').onclick=async()=>{
     const now=Date.now();
     await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',clientPhone:document.getElementById('clientPhone').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
     const snapCart=cart.map(c=>({...c}));
-    cart=[];document.getElementById('clientName').value='';renderCart();
+    cart=[];document.getElementById('clientName').value='';document.getElementById('clientPhone').value='';renderCart();
     document.getElementById('payModal').classList.remove('on');
     toast('✅ Vente encaissée');
     try{makePDF(recId,total,snapCart,new Date(now).toLocaleString('fr-FR'),selectedPayMethod);}catch(e){toast('⚠️ PDF: mode Navigateur requis');}
   }catch(e){toast('❌ '+e.message);}
 };
-  function buildReceiptText(recId,total,items,dateStr,payMethod,client){
-  const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
-  let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
-  t+='Recu: '+recId+'\n';
-  t+='Date: '+dateStr+'\n';
-  if(client) t+='Client: '+client+'\n';
-  t+='-------------------\n';
-  items.forEach(it=>{
-    t+=it.name+' x'+it.qty+' = '+fmt(it.price*it.qty)+'\n';
-  });
-  t+='-------------------\n';
-  t+='*TOTAL: '+fmt(total)+'*\n';
-  t+='Paiement: '+pm;
-  return t;
-}
-function openWA(phone,text){
-  let ph=(phone||'').replace(/\D/g,'');
-  if(!ph){toast('⚠️ Numéro WhatsApp manquant');return;}
-  if(ph.startsWith('0')) ph='261'+ph.slice(1);
-  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(text),'_blank');
-}
-function sendCartWhatsApp(){
-  if(!cart.length){toast('Panier vide');return;}
-  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
-  const recId='REC-'+Date.now().toString(36).toUpperCase();
-  const txt=buildReceiptText(recId,total,cart,new Date().toLocaleString('fr-FR'),'cash',document.getElementById('clientName').value);
-  openWA(document.getElementById('clientPhone').value,txt);
-}
-function sendSaleWhatsApp(id){
-  const s=salesCache.find(x=>x.id===id);if(!s)return;
-  const txt=buildReceiptText(s.receiptId,s.total,s.items||[],new Date(s.date||0).toLocaleString('fr-FR'),s.paymentMethod||'cash',s.client||'');
-  openWA(s.clientPhone||'',txt);
-}
-document.getElementById('waCartBtn').onclick=sendCartWhatsApp; 
 function makePDF(recId,total,items,dateStr,payMethod){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
   const M=40,W=595;let y=60;
@@ -625,11 +652,11 @@ function listenSales(){
 }
 function renderSales(){
   const list=document.getElementById('salesList');
-  if(!salesCache.length){list.innerHTML='<div class="empty">Aucune vente.</div>';caDay.textContent=caWeek.textContent=caMonth.textContent='0 Ar';document.getElementById('topList').innerHTML='<div class="empty">Aucune vente.</div>';return;}
+  if(!salesCache.length){list.innerHTML='<div class="empty">Aucune vente.</div>';caDay.textContent=caWeek.textContent=caMonth.textContent='0 Ar';document.getElementById('topList').innerHTML='<div class="empty">Aucune vente.</div>';renderPredictions();return;}
   list.innerHTML=salesCache.map(s=>{
     const dt=new Date(s.date||0).toLocaleString('fr-FR');
     const pm=s.paymentMethod?(s.paymentMethod==='mvola'?'📱 MVola':s.paymentMethod==='orangemoney'?'🟠 OM':'💵 Espèces'):'';
-    return `<div class="sale"><div class="info"><div class="rid">${esc(s.receiptId)} ${pm}</div><div class="meta">${dt}${s.client?' • '+esc(s.client):''} • ${(s.items||[]).length} article(s)</div></div><div class="amt">${fmt(s.total)}<div class="l">encaissé</div></div><div class="act"><button onclick="reReceipt('${s.id}')" title="Reçu PDF">🧾</button></div></div>`;
+    return `<div class="sale"><div class="info"><div class="rid">${esc(s.receiptId)} ${pm}</div><div class="meta">${dt}${s.client?' • '+esc(s.client):''} • ${(s.items||[]).length} article(s)</div></div><div class="amt">${fmt(s.total)}<div class="l">encaissé</div></div><div class="act"><button onclick="reReceipt('${s.id}')" title="Reçu PDF">🧾</button>${s.clientPhone?`<button onclick="sendSaleWhatsApp('${s.id}')" title="WhatsApp">📱</button>`:''}</div></div>`;
   }).join('');
   const now=new Date();
   const startDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
@@ -642,6 +669,7 @@ function renderSales(){
   const top=Object.keys(agg).map(k=>({name:k,...agg[k]})).sort((a,b)=>b.amt-a.amt).slice(0,5);
   const max=top.length?top[0].amt:1;
   document.getElementById('topList').innerHTML=top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div class="bar" style="width:${Math.max(8,(t.amt/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.amt)}</div></div>`).join('');
+  renderPredictions();
 }
 window.reReceipt=(id)=>{
   if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
