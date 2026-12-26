@@ -280,6 +280,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
     <div class="divider"></div>
     <div class="section-title">👑 Mon abonnement</div>
   <div id="mySubInfo" style="font-size:14px;color:var(--muted);margin-bottom:10px">Chargement...</div>
+  </div>
 
 <div id="subModal">
   <div class="ov" id="subModalOv"></div>
@@ -398,7 +399,6 @@ function updateMySubInfo(){
   if(userSubscription==='free'){info.innerHTML='Plan actuel : <strong style="color:var(--muted)">GRATUIT</strong><br><span style="font-size:12px">Limite : '+FREE_PRODUCT_LIMIT+' produits</span>';}
   else if(userSubscription==='pro'){info.innerHTML='Plan actuel : <strong style="color:var(--green)">PRO</strong><br><span style="font-size:12px">Toutes fonctionnalités débloquées</span>';}
   else if(userSubscription==='business'){info.innerHTML='Plan actuel : <strong style="color:var(--orange)">BUSINESS</strong><br><span style="font-size:12px">Multi-utilisateurs + support VIP</span>';}
-  
 }
 function canUseFeature(feature){if(userSubscription==='free'){toast('⚠️ Fonctionnalité réservée au plan Pro (15 000 Ar/mois)');openSubModal();return false;}return true;}
 document.getElementById('tabStock').onclick=()=>switchTab('stock');
