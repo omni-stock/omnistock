@@ -336,6 +336,8 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+
+ <script>
 window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
 const firebaseConfig = {
   apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",
@@ -410,7 +412,7 @@ document.getElementById('saveSettingsBtn').onclick=()=>{savePayConfig();document
 document.getElementById('viewPlansBtn').onclick=()=>{document.getElementById('settingsModal').classList.remove('on');openSubModal();};
 function openSubModal(){
   document.getElementById('subPayment').classList.add('hidden');
-document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
+  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
   const target=userSubscription==='free'?'pro':userSubscription;
   const el=document.querySelector(`[data-plan="${target}"]`);
   if(el)el.classList.add('selected');
@@ -469,7 +471,7 @@ auth.onAuthStateChanged(user=>{
     if(low.length>0 && userSubscription!=='free')toast('⚠️ '+low.length+' produit(s) en stock faible');
   },err=>toast('⚠️ '+err.message));
 }
-  function renderProducts(items){
+function renderProducts(items){
   const list=document.getElementById('prodList');
   if(!items.length){list.innerHTML='<div class="empty">Aucun produit.</div>';return;}
   list.innerHTML=items.map(p=>{
@@ -490,7 +492,6 @@ function applySearch(){
 document.getElementById('searchInput').oninput=applySearch;
 document.getElementById('searchClear').onclick=()=>{document.getElementById('searchInput').value='';applySearch();};
 function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
-
 function renderPredictions(){
   const el=document.getElementById('predList');
   if(!el)return;
@@ -517,7 +518,6 @@ function renderPredictions(){
   if(!rows.length){el.innerHTML='<div class="empty">Vends quelques produits pour voir les prévisions.</div>';return;}
   el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
 }
-
 document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
   const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
@@ -533,7 +533,7 @@ window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);c
 window.delProduct=async(id)=>{if(!confirm('Supprimer ce produit ?'))return;try{await db.collection('products').doc(id).delete();toast('🗑 Supprimé');}catch(e){toast('❌ '+e.message);}};
 window.openSale=(id)=>{
   const p=productsCache.find(x=>x.id===id);if(!p)return;saleTarget=p;
-document.getElementById('saleTitle').textContent='Vendre : '+p.name;
+  document.getElementById('saleTitle').textContent='Vendre : '+p.name;
   document.getElementById('saleMax').textContent='Stock dispo : '+p.stock+' '+(p.unit||'pcs')+' — Prix : '+fmt(p.price);
   const q=document.getElementById('saleQty');q.value='1';q.max=p.stock;
   document.getElementById('saleModal').classList.add('on');
@@ -558,7 +558,7 @@ function renderCart(){
 }
 window.rmCart=(i)=>{cart.splice(i,1);renderCart();};
 document.getElementById('cartClearBtn').onclick=()=>{cart=[];renderCart();};
-function buildReceiptText(recId,total,items,dateStr,payMethod,client){
+  function buildReceiptText(recId,total,items,dateStr,payMethod,client){
   const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
   let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
   t+='Recu: '+recId+'\n';
@@ -590,7 +590,6 @@ function sendSaleWhatsApp(id){
   openWA(s.clientPhone||'',txt);
 }
 document.getElementById('waCartBtn').onclick=sendCartWhatsApp;
-
 document.getElementById('checkoutBtn').onclick=()=>{
   if(!cart.length){toast('Panier vide');return;}
   if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
@@ -633,7 +632,7 @@ document.getElementById('confirmPayBtn').onclick=async()=>{
     for(const c of cart){const r=db.collection('products').doc(c.id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)-c.qty)});}
     const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
     const recId='REC-'+Date.now().toString(36).toUpperCase();
-const now=Date.now();
+    const now=Date.now();
     await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',clientPhone:document.getElementById('clientPhone').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
     const snapCart=cart.map(c=>({...c}));
     cart=[];document.getElementById('clientName').value='';document.getElementById('clientPhone').value='';renderCart();
@@ -686,7 +685,7 @@ function renderSales(){
   const agg={};salesCache.forEach(s=>(s.items||[]).forEach(it=>{if(!agg[it.name])agg[it.name]={qty:0,amt:0};agg[it.name].qty+=it.qty;agg[it.name].amt+=it.price*it.qty;}));
   const top=Object.keys(agg).map(k=>({name:k,...agg[k]})).sort((a,b)=>b.amt-a.amt).slice(0,5);
   const max=top.length?top[0].amt:1;
-document.getElementById('topList').innerHTML=top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div class="bar" style="width:${Math.max(8,(t.amt/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.amt)}</div></div>`).join('');
+  document.getElementById('topList').innerHTML=top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div class="bar" style="width:${Math.max(8,(t.amt/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.amt)}</div></div>`).join('');
   renderPredictions();
 }
 window.reReceipt=(id)=>{
