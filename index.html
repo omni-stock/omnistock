@@ -121,6 +121,22 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .badge-plan.business{background:var(--orange);color:#fff}
 #sharedAccountWarning{border:1px solid #f59e0b}
 </style>
+<body>
+.plan.popular{border-color:var(--green)}
+.plan.popular::after{content:'⭐ POPULAIRE';position:absolute;top:-10px;right:12px;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px}
+.plan .pname{font-weight:700;font-size:16px;margin-bottom:4px}
+.plan .pprice{font-size:20px;font-weight:800;color:var(--accent);margin-bottom:8px}
+.plan .pfeatures{font-size:13px;color:#cbd5e1;line-height:1.5;list-style:none}
+.plan .pfeatures li{margin-bottom:3px}
+.banner-upgrade{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;padding:12px 16px;border-radius:var(--r);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;animation:pulse-banner 2s infinite}
+@keyframes pulse-banner{0%,100%{box-shadow:0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 20px rgba(239,68,68,.5)}}
+.banner-upgrade button{background:#fff;color:#dc2626;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap}
+.badge-plan{display:inline-block;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-left:8px}
+.badge-plan.free{background:var(--bg3);color:var(--muted)}
+.badge-plan.pro{background:var(--green);color:#fff}
+.badge-plan.business{background:var(--orange);color:#fff}
+#sharedAccountWarning{border:1px solid #f59e0b}
+</style>
   
 <body>
   <div id="err"></div>
