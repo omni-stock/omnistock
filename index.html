@@ -428,7 +428,7 @@ document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithE
 document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
 document.getElementById('googleBtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>toast('Google: '+e.message));};
 document.getElementById('logoutBtn').onclick=()=>auth.signOut();
-document.getElementById('settingsBtn').onclick=()=>{document.getElementById('settingsModal').classList.add('on');updateMySubInfo();};
+document.getElementById('settingsBtn').onclick=()=>{document.getElementById('settingsModal').classList.add('on');updateMySubInfo();const w=document.getElementById('sharedAccountWarning');if(w){if(userSubscription==='business')w.classList.remove('hidden');else w.classList.add('hidden');}};
 document.getElementById('settingsClose').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
 document.getElementById('settingsModalOv').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
 document.getElementById('saveSettingsBtn').onclick=()=>{savePayConfig();document.getElementById('settingsModal').classList.remove('on');};
