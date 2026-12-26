@@ -22,6 +22,10 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .field label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:5px}
 .field input,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;font-size:15px}
 .field input:focus,.field select:focus{border-color:var(--accent)}
+  .search-box{position:relative;margin-bottom:12px}
+.search-box input{width:100%;padding:12px 40px 12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;outline:none}
+.search-box input:focus{border-color:var(--accent)}
+#searchClear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
 .input-group{display:flex;gap:8px;align-items:center}
 .input-group select{width:120px}
 .btn{width:100%;padding:12px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:15px;margin-top:6px}
@@ -195,6 +199,10 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <div class="cart-total"><span>Total</span><span id="cartTotal">0 Ar</span></div>
       <button class="btn btn-primary" id="checkoutBtn">💳 Payer &amp; Reçu PDF</button>
       <button class="btn btn-ghost" id="cartClearBtn">Annuler la vente</button>
+    </div>
+    <div class="search-box">
+  <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit...">
+  <button id="searchClear" class="hidden">✕</button>
     </div>
 
     <div class="section-title">🗂 Mes produits</div>
@@ -461,19 +469,34 @@ auth.onAuthStateChanged(user=>{
   function listenProducts(){
   if(unsubProducts)unsubProducts();
   unsubProducts=db.collection('products').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
-    const list=document.getElementById('prodList');
     productsCache=[];snap.forEach(d=>productsCache.push({id:d.id,...d.data()}));
     productsCache.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    if(!productsCache.length){list.innerHTML='<div class="empty">Aucun produit.</div>';updateStats([]);updateUpgradeBanner();renderPredictions();return;}
-    list.innerHTML=productsCache.map(p=>{
-      const isLow = p.stock < REORDER_THRESHOLD;
-      return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button></div></div>`;
-    }).join('');
+    applySearch();
     updateStats(productsCache);updateUpgradeBanner();renderPredictions();
     const low=productsCache.filter(p=>p.stock<REORDER_THRESHOLD);
     if(low.length>0 && userSubscription!=='free')toast('⚠️ '+low.length+' produit(s) en stock faible');
   },err=>toast('⚠️ '+err.message));
 }
+  function renderProducts(items){
+  const list=document.getElementById('prodList');
+  if(!items.length){list.innerHTML='<div class="empty">Aucun produit.</div>';return;}
+  list.innerHTML=items.map(p=>{
+    const isLow = p.stock < REORDER_THRESHOLD;
+    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button></div></div>`;
+  }).join('');
+}
+function applySearch(){
+  const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  const clear=document.getElementById('searchClear');
+  if(q){clear.classList.remove('hidden');}else{clear.classList.add('hidden');}
+  const filtered=q?productsCache.filter(p=>{
+    const hay=(ascii(p.name)+' '+ascii(p.category||'')).toLowerCase();
+    return hay.includes(q);
+  }):productsCache;
+  renderProducts(filtered);
+}
+document.getElementById('searchInput').oninput=applySearch;
+document.getElementById('searchClear').onclick=()=>{document.getElementById('searchInput').value='';applySearch();};
 function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
 
 function renderPredictions(){
