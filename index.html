@@ -119,6 +119,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .badge-plan.free{background:var(--bg3);color:var(--muted)}
 .badge-plan.pro{background:var(--green);color:#fff}
 .badge-plan.business{background:var(--orange);color:#fff}
+#sharedAccountWarning{border:1px solid #f59e0b}
   </style>
   <body>
 <div id="err"></div>
@@ -280,7 +281,12 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
     <div class="divider"></div>
     <div class="section-title">👑 Mon abonnement</div>
   <div id="mySubInfo" style="font-size:14px;color:var(--muted);margin-bottom:10px">Chargement...</div>
+<div id="sharedAccountWarning" class="hidden" style="background:#fef3c7;color:#92400e;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px">
+  ⚠️ <strong>Compte partagé</strong><br>
+  Ce compte est utilisé par plusieurs personnes. Ne changez pas le mot de passe. Contactez le propriétaire.
+</div>
   </div>
+</div>
 
 <div id="subModal">
   <div class="ov" id="subModalOv"></div>
@@ -396,9 +402,18 @@ function updateUpgradeBanner(){
 }
 function updateMySubInfo(){
   const info=document.getElementById('mySubInfo');
-  if(userSubscription==='free'){info.innerHTML='Plan actuel : <strong style="color:var(--muted)">GRATUIT</strong><br><span style="font-size:12px">Limite : '+FREE_PRODUCT_LIMIT+' produits</span>';}
-  else if(userSubscription==='pro'){info.innerHTML='Plan actuel : <strong style="color:var(--green)">PRO</strong><br><span style="font-size:12px">Toutes fonctionnalités débloquées</span>';}
-  else if(userSubscription==='business'){info.innerHTML='Plan actuel : <strong style="color:var(--orange)">BUSINESS</strong><br><span style="font-size:12px">Multi-utilisateurs + support VIP</span>';}
+  if(userSubscription==='free'){
+    info.innerHTML='Plan actuel : <strong style="color:var(--muted)">GRATUIT</strong><br><span style="font-size:12px">Limite : '+FREE_PRODUCT_LIMIT+' produits</span>';
+    document.getElementById('sharedAccountWarning').classList.add('hidden');
+  }
+  else if(userSubscription==='pro'){
+    info.innerHTML='Plan actuel : <strong style="color:var(--green)">PRO</strong><br><span style="font-size:12px">Toutes fonctionnalités débloquées</span>';
+    document.getElementById('sharedAccountWarning').classList.add('hidden');
+  }
+  else if(userSubscription==='business'){
+    info.innerHTML='Plan actuel : <strong style="color:var(--orange)">BUSINESS</strong><br><span style="font-size:12px">Multi-utilisateurs + support VIP</span>';
+    document.getElementById('sharedAccountWarning').classList.remove('hidden');
+  }
 }
 function canUseFeature(feature){if(userSubscription==='free'){toast('⚠️ Fonctionnalité réservée au plan Pro (15 000 Ar/mois)');openSubModal();return false;}return true;}
 document.getElementById('tabStock').onclick=()=>switchTab('stock');
