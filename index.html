@@ -121,18 +121,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .badge-plan.business{background:var(--orange);color:#fff}
   </style>
   <body>
-<div id="err"></div>
-<div id="loading">Chargement de Firebase…</div>
 
-<div id="authScreen" class="auth hidden">
-  <div class="auth-card">
-    <h1>📦 OmniStock</h1><p class="sub">Gestion de stock intelligente</p>
-    <div class="field"><label>Email</label><input type="email" id="email" placeholder="vous@email.com"></div>
-    <div class="field"><label>Mot de passe</label><input type="password" id="password" placeholder="••••••••"></div>
-    <button class="btn btn-primary" id="loginBtn">Connexion</button>
-    <button class="btn btn-ghost" id="signupBtn">Créer un compte</button>
-    <div class="divider">ou</div>
-    <button class="btn btn-ghost" id="googleBtn"><b>G</b> Continuer avec Google</button>
   </div>
 </div>
 
@@ -215,8 +204,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
-
-  <div id="viewSales" class="wrap hidden">
+<div id="viewSales" class="wrap hidden">
     <div class="stats">
       <div class="stat g"><div class="v" id="caDay">0 Ar</div><div class="l">CA aujourd'hui</div></div>
       <div class="stat b"><div class="v" id="caWeek">0 Ar</div><div class="l">CA 7 jours</div></div>
@@ -288,4 +276,431 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
   <div class="ov" id="subModalOv"></div>
   <div class="ct">
     <button class="x" id="subClose">✕</button>
-    <h3>👑 Choisissez vot
+    <h3>👑 Choisissez votre plan</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:15px">Débloquez toutes les fonctionnalités d'OmniStock</p>
+    <div class="plans">
+      <div class="plan" data-plan="free" onclick="selectPlan('free')">
+        <div class="pname">Gratuit</div>
+        <div class="pprice">0 Ar</div>
+        <ul class="pfeatures">
+          <li>✓ Jusqu'à 9 produits</li>
+          <li>✓ Ventes illimitées</li>
+          <li>✗ Pas de reçu PDF</li>
+          <li>✗ Pas d'alertes stock</li>
+          <li>✗ Pas d'export CSV</li>
+        </ul>
+      </div>
+      <div class="plan popular selected" data-plan="pro" onclick="selectPlan('pro')">
+        <div class="pname">Pro ⭐</div>
+        <div class="pprice">15 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures">
+          <li>✓ Produits illimités</li>
+          <li>✓ Ventes illimitées</li>
+          <li>✓ Reçus PDF</li>
+          <li>✓ Alertes stock faible</li>
+          <li>✓ Export CSV</li>
+        </ul>
+      </div>
+      <div class="plan" data-plan="business" onclick="selectPlan('business')">
+        <div class="pname">Business</div>
+        <div class="pprice">50 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures">
+          <li>✓ Tout du plan Pro</li>
+          <li>✓ Jusqu'à 5 employés</li>
+          <li>✓ Support prioritaire</li>
+          <li>✓ Formation incluse</li>
+        </ul>
+      </div>
+    </div>
+    <div id="subPayment" class="hidden">
+      <div class="pay-steps">
+        <strong style="font-size:14px">💳 Pour activer le plan <span id="chosenPlanName">Pro</span> :</strong>
+        <ol id="subSteps"></ol>
+      </div>
+      <div style="background:var(--bg3);padding:12px;border-radius:var(--r);margin:12px 0;font-size:13px">
+        <strong>📱 MVola :</strong> <span style="font-family:monospace;color:var(--accent)">0348250110</span><br>
+        <strong>🟠 Orange Money :</strong> <span style="font-family:monospace;color:var(--muted)">Bientôt disponible</span>
+      </div>
+      <button class="btn btn-primary" id="confirmSubBtn">✅ J'ai effectué le transfert</button>
+      <button class="btn btn-ghost" id="cancelSubBtn" style="margin-top:6px">Annuler</button>
+    </div>
+  </div>
+</div>
+<a href="https://wa.me/261348250110?text=Bonjour%20OmniStock,%20j'ai%20une%20question." target="_blank" class="support-bubble" title="Contacter le support">
+  💬
+</a>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
+const firebaseConfig = {
+  apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",
+  authDomain:"omnistock-7f8d6.firebaseapp.com",
+  projectId:"omnistock-7f8d6",
+  storageBucket:"omnistock-7f8d6.firebasestorage.app",
+  messagingSenderId:"223812058230",
+  appId:"1:223812058230:web:3498a2a33cc64ba32af357",
+  measurementId:"G-E9KT9Z1XJN"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+let currentUser=null, userSubscription='free', unsubProducts=null, unsubSales=null;
+let productsCache=[], salesCache=[], cart=[], saleTarget=null;
+let payConfig={mvola:'',om:'',seller:'OmniStock'};
+let selectedPayMethod=null, selectedPlan='pro';
+const REORDER_THRESHOLD = 5;
+const FREE_PRODUCT_LIMIT = 9;
+const CREATOR_EMAIL = 'rahaingomalalasynah@gmail.com';
+
+function fmt(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n||0))+' Ar';}
+function esc(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+function ascii(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function showScreen(s){['authScreen','appScreen','loading'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(s).classList.remove('hidden');}
+
+function loadPayConfig(){
+  try{const s=localStorage.getItem('omni_pay_config');if(s)payConfig=JSON.parse(s);}catch(e){}
+  document.getElementById('cfgMvola').value=payConfig.mvola||'';
+  document.getElementById('cfgOm').value=payConfig.om||'';
+  document.getElementById('cfgSeller').value=payConfig.seller||'OmniStock';
+  document.getElementById('mvolaNum').textContent=payConfig.mvola?'📱 '+payConfig.mvola:'⚠️ Non configuré';
+  document.getElementById('omNum').textContent=payConfig.om?'🟠 '+payConfig.om:'⚠️ Non configuré';
+}
+function savePayConfig(){
+  payConfig={mvola:document.getElementById('cfgMvola').value.trim(),om:document.getElementById('cfgOm').value.trim(),seller:document.getElementById('cfgSeller').value.trim()||'OmniStock'};
+  localStorage.setItem('omni_pay_config',JSON.stringify(payConfig));
+  loadPayConfig();toast('✅ Paramètres enregistrés');
+}
+function updatePlanBadge(){
+  const badge=document.getElementById('planBadge');
+  badge.className='badge-plan '+userSubscription;
+  badge.textContent=userSubscription.toUpperCase();
+}
+function updateUpgradeBanner(){
+  const banner=document.getElementById('upgradeBanner');
+  if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){banner.classList.remove('hidden');}else{banner.classList.add('hidden');}
+}
+function updateMySubInfo(){
+  const info=document.getElementById('mySubInfo');
+  if(userSubscription==='free'){info.innerHTML='Plan actuel : <strong style="color:var(--muted)">GRATUIT</strong><br><span style="font-size:12px">Limite : '+FREE_PRODUCT_LIMIT+' produits</span>';}
+  else if(userSubscription==='pro'){info.innerHTML='Plan actuel : <strong style="color:var(--green)">PRO</strong><br><span style="font-size:12px">Toutes fonctionnalités débloquées</span>';}
+  else if(userSubscription==='business'){info.innerHTML='Plan actuel : <strong style="color:var(--orange)">BUSINESS</strong><br><span style="font-size:12px">Multi-utilisateurs + support VIP</span>';}
+}
+function canUseFeature(feature){if(userSubscription==='free'){toast('⚠️ Fonctionnalité réservée au plan Pro (15 000 Ar/mois)');openSubModal();return false;}return true;}
+document.getElementById('tabStock').onclick=()=>switchTab('stock');
+document.getElementById('tabSales').onclick=()=>switchTab('sales');
+function switchTab(t){
+  document.getElementById('tabStock').classList.toggle('on',t==='stock');
+  document.getElementById('tabSales').classList.toggle('on',t==='sales');
+  document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
+  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');
+}
+document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
+document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
+document.getElementById('googleBtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>toast('Google: '+e.message));};
+document.getElementById('logoutBtn').onclick=()=>auth.signOut();
+document.getElementById('settingsBtn').onclick=()=>{document.getElementById('settingsModal').classList.add('on');updateMySubInfo();};
+document.getElementById('settingsClose').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
+document.getElementById('settingsModalOv').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
+document.getElementById('saveSettingsBtn').onclick=()=>{savePayConfig();document.getElementById('settingsModal').classList.remove('on');};
+document.getElementById('viewPlansBtn').onclick=()=>{document.getElementById('settingsModal').classList.remove('on');openSubModal();};
+function openSubModal(){
+  document.getElementById('subPayment').classList.add('hidden');
+document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
+  const target=userSubscription==='free'?'pro':userSubscription;
+  const el=document.querySelector(`[data-plan="${target}"]`);
+  if(el)el.classList.add('selected');
+  selectedPlan=target;
+  document.getElementById('subModal').classList.add('on');
+}
+document.getElementById('subClose').onclick=()=>document.getElementById('subModal').classList.remove('on');
+document.getElementById('subModalOv').onclick=()=>document.getElementById('subModal').classList.remove('on');
+document.getElementById('bannerUpgradeBtn').onclick=openSubModal;
+window.selectPlan=(plan)=>{
+  selectedPlan=plan;
+  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
+  document.querySelector(`[data-plan="${plan}"]`).classList.add('selected');
+  if(plan==='free'){toast('Vous êtes déjà sur le plan Gratuit');document.getElementById('subModal').classList.remove('on');return;}
+  const prices={pro:'15 000 Ar',business:'50 000 Ar'};
+  const names={pro:'Pro',business:'Business'};
+  document.getElementById('chosenPlanName').textContent=names[plan];
+  document.getElementById('subSteps').innerHTML=`<li>Envoyez <b>${prices[plan]}</b> au numéro MVola ci-dessus</li><li>Envoyez la capture de paiement par WhatsApp au support</li><li>Activation sous 24h</li><li>Votre plan actuel : <b>${userSubscription.toUpperCase()}</b></li>`;
+  document.getElementById('subPayment').classList.remove('hidden');
+};
+document.getElementById('cancelSubBtn').onclick=()=>document.getElementById('subModal').classList.remove('on');
+document.getElementById('confirmSubBtn').onclick=async()=>{
+  try{
+    await db.collection('subscription_requests').add({uid:currentUser.uid,email:currentUser.email,plan:selectedPlan,price:selectedPlan==='pro'?15000:50000,status:'pending',createdAt:Date.now()});
+    toast('✅ Demande envoyée ! Activation sous 24h après vérification.');
+    document.getElementById('subModal').classList.remove('on');
+  }catch(e){toast('❌ '+e.message);}
+};
+auth.onAuthStateChanged(user=>{
+  currentUser=user;
+  if(user){
+    showScreen('appScreen');
+    document.getElementById('userEmail').textContent=user.email||'connecté';
+    listenProducts();listenSales();loadPayConfig();
+    const userRef = db.collection('users').doc(user.uid);
+    userRef.get().then(doc=>{
+      if(!doc.exists){
+        const isCreator = user.email === CREATOR_EMAIL;
+        userRef.set({email:user.email,subscription:isCreator?'pro':'free',subscriptionEnd:isCreator?1767225600000:0,createdAt:Date.now()}).then(()=>{
+          userSubscription=isCreator?'pro':'free';updatePlanBadge();updateUpgradeBanner();updateMySubInfo();
+          toast(isCreator?'✅ Compte créateur activé (Pro)':'✅ Compte gratuit créé');
+        });
+      } else {userSubscription=doc.data().subscription||'free';updatePlanBadge();updateUpgradeBanner();updateMySubInfo();}
+    }).catch(err=>{console.log('User doc error:',err);userSubscription='free';updatePlanBadge();});
+    switchTab('stock');
+  } else {if(unsubProducts)unsubProducts();if(unsubSales)unsubSales();showScreen('authScreen');}
+});
+  function listenProducts(){
+  if(unsubProducts)unsubProducts();
+  unsubProducts=db.collection('products').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
+    productsCache=[];snap.forEach(d=>productsCache.push({id:d.id,...d.data()}));
+    productsCache.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    applySearch();
+    updateStats(productsCache);updateUpgradeBanner();renderPredictions();
+    const low=productsCache.filter(p=>p.stock<REORDER_THRESHOLD);
+    if(low.length>0 && userSubscription!=='free')toast('⚠️ '+low.length+' produit(s) en stock faible');
+  },err=>toast('⚠️ '+err.message));
+}
+  function renderProducts(items){
+  const list=document.getElementById('prodList');
+  if(!items.length){list.innerHTML='<div class="empty">Aucun produit.</div>';return;}
+  list.innerHTML=items.map(p=>{
+    const isLow = p.stock < REORDER_THRESHOLD;
+    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button></div></div>`;
+  }).join('');
+}
+function applySearch(){
+  const q=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  const clear=document.getElementById('searchClear');
+  if(q){clear.classList.remove('hidden');}else{clear.classList.add('hidden');}
+  const filtered=q?productsCache.filter(p=>{
+    const hay=(ascii(p.name)+' '+ascii(p.category||'')).toLowerCase();
+    return hay.includes(q);
+  }):productsCache;
+  renderProducts(filtered);
+}
+document.getElementById('searchInput').oninput=applySearch;
+document.getElementById('searchClear').onclick=()=>{document.getElementById('searchInput').value='';applySearch();};
+function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
+
+function renderPredictions(){
+  const el=document.getElementById('predList');
+  if(!el)return;
+  if(!productsCache.length){el.innerHTML='<div class="empty">Ajoutez des produits.</div>';return;}
+  const week=Date.now()-7*86400000;
+  const sold={};
+  salesCache.forEach(s=>{
+    if((s.date||0)>=week){
+      (s.items||[]).forEach(it=>{sold[it.name]=(sold[it.name]||0)+it.qty;});
+    }
+  });
+  const rows=productsCache.map(p=>{
+    const v7=sold[p.name]||0;
+    const vDay=v7/7;
+    const stock=p.stock||0;
+    if(vDay<=0)return null;
+    const days=stock/vDay;
+    let msg,color;
+    if(days<3){msg='⚠️ Commander ('+Math.ceil(days)+'j)';color='var(--red)';}
+    else if(days<7){msg='🟠 Bientôt ('+Math.ceil(days)+'j)';color='var(--orange)';}
+    else{msg='✅ OK ('+Math.ceil(days)+'j)';color='var(--green)';}
+    return {name:p.name,stock,vDay,msg,color};
+  }).filter(r=>r).sort((a,b)=>(a.stock/a.vDay)-(b.stock/b.vDay));
+  if(!rows.length){el.innerHTML='<div class="empty">Vends quelques produits pour voir les prévisions.</div>';return;}
+  el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
+}
+
+document.getElementById('addBtn').onclick=async()=>{
+  if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
+  const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
+  if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
+  try{
+    const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
+    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
+    else{await db.collection('products').add({name,category:cat,price,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
+    pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value='';
+  }catch(e){toast('❌ '+e.message);}
+};
+window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)+d)});}catch(e){toast('❌ '+e.message);}};
+window.delProduct=async(id)=>{if(!confirm('Supprimer ce produit ?'))return;try{await db.collection('products').doc(id).delete();toast('🗑 Supprimé');}catch(e){toast('❌ '+e.message);}};
+window.openSale=(id)=>{
+  const p=productsCache.find(x=>x.id===id);if(!p)return;saleTarget=p;
+document.getElementById('saleTitle').textContent='Vendre : '+p.name;
+  document.getElementById('saleMax').textContent='Stock dispo : '+p.stock+' '+(p.unit||'pcs')+' — Prix : '+fmt(p.price);
+  const q=document.getElementById('saleQty');q.value='1';q.max=p.stock;
+  document.getElementById('saleModal').classList.add('on');
+};
+document.getElementById('saleClose').onclick=()=>document.getElementById('saleModal').classList.remove('on');
+document.getElementById('saleModalOv').onclick=()=>document.getElementById('saleModal').classList.remove('on');
+document.getElementById('saleAddBtn').onclick=()=>{
+  const qty=Number(document.getElementById('saleQty').value);
+  if(!qty||qty<1){toast('Quantité invalide');return;}
+  const already=cart.filter(c=>c.id===saleTarget.id).reduce((s,c)=>s+c.qty,0);
+  if(qty+already>saleTarget.stock){toast('Stock insuffisant');return;}
+  const ex=cart.find(c=>c.id===saleTarget.id);
+  if(ex)ex.qty+=qty;else cart.push({id:saleTarget.id,name:saleTarget.name,price:saleTarget.price,qty:qty});
+  document.getElementById('saleModal').classList.remove('on');renderCart();toast('🛒 Ajouté');
+};
+function renderCart(){
+  const sec=document.getElementById('cartSection');
+  if(!cart.length){sec.classList.add('hidden');return;}
+  sec.classList.remove('hidden');
+  document.getElementById('cartList').innerHTML=cart.map((c,i)=>`<div class="cart-line"><span>${esc(c.name)} × ${c.qty}</span><span>${fmt(c.price*c.qty)} <button class="rm" onclick="rmCart(${i})">✕</button></span></div>`).join('');
+  document.getElementById('cartTotal').textContent=fmt(cart.reduce((s,c)=>s+c.price*c.qty,0));
+}
+window.rmCart=(i)=>{cart.splice(i,1);renderCart();};
+document.getElementById('cartClearBtn').onclick=()=>{cart=[];renderCart();};
+function buildReceiptText(recId,total,items,dateStr,payMethod,client){
+  const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
+  let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
+  t+='Recu: '+recId+'\n';
+  t+='Date: '+dateStr+'\n';
+  if(client)t+='Client: '+client+'\n';
+  t+='-------------------\n';
+  items.forEach(it=>{t+=it.name+' x'+it.qty+' = '+fmt(it.price*it.qty)+'\n';});
+  t+='-------------------\n';
+  t+='*TOTAL: '+fmt(total)+'*\n';
+  t+='Paiement: '+pm;
+  return t;
+}
+function openWA(phone,text){
+  let ph=(phone||'').replace(/\D/g,'');
+  if(!ph){toast('⚠️ Numéro WhatsApp manquant');return;}
+  if(ph.startsWith('0'))ph='261'+ph.slice(1);
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(text),'_blank');
+}
+function sendCartWhatsApp(){
+  if(!cart.length){toast('Panier vide');return;}
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const recId='REC-'+Date.now().toString(36).toUpperCase();
+  const txt=buildReceiptText(recId,total,cart,new Date().toLocaleString('fr-FR'),'cash',document.getElementById('clientName').value);
+  openWA(document.getElementById('clientPhone').value,txt);
+}
+function sendSaleWhatsApp(id){
+  const s=salesCache.find(x=>x.id===id);if(!s)return;
+  const txt=buildReceiptText(s.receiptId,s.total,s.items||[],new Date(s.date||0).toLocaleString('fr-FR'),s.paymentMethod||'cash',s.client||'');
+  openWA(s.clientPhone||'',txt);
+}
+document.getElementById('waCartBtn').onclick=sendCartWhatsApp;
+
+document.getElementById('checkoutBtn').onclick=()=>{
+  if(!cart.length){toast('Panier vide');return;}
+  if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('payTotal').textContent=fmt(total);
+  document.getElementById('payDetails').classList.add('hidden');
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));
+  selectedPayMethod=null;
+  document.getElementById('payModal').classList.add('on');
+};
+document.getElementById('payClose').onclick=()=>document.getElementById('payModal').classList.remove('on');
+document.getElementById('payModalOv').onclick=()=>document.getElementById('payModal').classList.remove('on');
+window.selectPayMethod=(method)=>{
+  selectedPayMethod=method;
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('selected'));
+  document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const recId='REC-'+Date.now().toString(36).toUpperCase();
+  const details=document.getElementById('payDetails');
+  const steps=document.getElementById('paySteps');
+  const qrBox=document.getElementById('qrBox');
+  if(method==='mvola'){
+    if(!payConfig.mvola){toast('⚠️ Configurez votre numéro MVola dans ⚙️');return;}
+    steps.innerHTML=`<li>Ouvrez <b>MVola</b></li><li>"Envoyer de l'argent"</li><li>Numéro : <b>${payConfig.mvola}</b></li><li>Montant : <b>${fmt(total)}</b></li><li>Confirmez</li>`;
+    qrBox.classList.remove('hidden');generateQR(`MVola|${payConfig.mvola}|${total}|${recId}`);
+  }else if(method==='orangemoney'){
+    if(!payConfig.om){toast('⚠️ Configurez votre numéro OM dans ⚙️');return;}
+    steps.innerHTML=`<li>Ouvrez <b>Orange Money</b></li><li>"Transfert"</li><li>Numéro : <b>${payConfig.om}</b></li><li>Montant : <b>${fmt(total)}</b></li><li>Validez</li>`;
+    qrBox.classList.remove('hidden');generateQR(`OrangeMoney|${payConfig.om}|${total}|${recId}`);
+  }else{
+    steps.innerHTML=`<li>Le client remet les espèces</li><li>Vérifiez : <b>${fmt(total)}</b></li>`;
+    qrBox.classList.add('hidden');
+  }
+  details.classList.remove('hidden');
+};
+function generateQR(data){const qrDiv=document.getElementById('qrCode');qrDiv.innerHTML='';try{new QRCode(qrDiv,{text:data,width:180,height:180,colorDark:'#000000',colorLight:'#ffffff'});}catch(e){qrDiv.innerHTML='<p style="color:#666">QR non disponible</p>';}}
+document.getElementById('confirmPayBtn').onclick=async()=>{
+  if(!selectedPayMethod){toast('Choisissez un mode');return;}
+  try{
+    for(const c of cart){const r=db.collection('products').doc(c.id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)-c.qty)});}
+    const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+    const recId='REC-'+Date.now().toString(36).toUpperCase();
+const now=Date.now();
+    await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',clientPhone:document.getElementById('clientPhone').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
+    const snapCart=cart.map(c=>({...c}));
+    cart=[];document.getElementById('clientName').value='';document.getElementById('clientPhone').value='';renderCart();
+    document.getElementById('payModal').classList.remove('on');
+    toast('✅ Vente encaissée');
+    try{makePDF(recId,total,snapCart,new Date(now).toLocaleString('fr-FR'),selectedPayMethod);}catch(e){toast('⚠️ PDF: mode Navigateur requis');}
+  }catch(e){toast('❌ '+e.message);}
+};
+function makePDF(recId,total,items,dateStr,payMethod){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
+  const M=40,W=595;let y=60;
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(59,130,246);doc.text(payConfig.seller.toUpperCase(),M,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(120);doc.text('Recu de vente',M,y+16);
+  doc.setFontSize(10);doc.setTextColor(0);
+  doc.text('Recu N: '+recId,W-M,y,{align:'right'});doc.text('Date: '+dateStr,W-M,y+14,{align:'right'});
+  doc.text('Paiement: '+(payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces'),W-M,y+28,{align:'right'});
+  y+=50;doc.setDrawColor(200);doc.line(M,y,W-M,y);y+=20;
+  const client=document.getElementById('clientName').value;if(client){doc.setFontSize(11);doc.text('Client: '+ascii(client),M,y);y+=18;}
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Produit',M,y);doc.text('Qte',340,y,{align:'right'});doc.text('P.U.',430,y,{align:'right'});doc.text('Total',W-M,y,{align:'right'});
+  y+=6;doc.line(M,y,W-M,y);y+=16;doc.setFont('helvetica','normal');doc.setFontSize(11);
+  items.forEach(c=>{doc.text(ascii(c.name).substring(0,40),M,y);doc.text(String(c.qty),340,y,{align:'right'});doc.text(new Intl.NumberFormat('fr-FR').format(c.price),430,y,{align:'right'});doc.text(new Intl.NumberFormat('fr-FR').format(c.price*c.qty),W-M,y,{align:'right'});y+=18;});
+  y+=4;doc.setDrawColor(200);doc.line(M,y,W-M,y);y+=22;
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(16,185,129);doc.text('TOTAL',M,y);doc.text(new Intl.NumberFormat('fr-FR').format(total)+' Ar',W-M,y,{align:'right'});
+  y+=40;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(120);doc.text('Merci - '+payConfig.seller,W/2,y,{align:'center'});
+  doc.save('recu-'+recId+'.pdf');
+}
+function listenSales(){
+  if(unsubSales)unsubSales();
+  unsubSales=db.collection('sales').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
+    salesCache=[];snap.forEach(d=>salesCache.push({id:d.id,...d.data()}));
+    salesCache.sort((a,b)=>(b.date||0)-(a.date||0));
+    renderSales();
+  },err=>toast('⚠️ Ventes: '+err.message));
+}
+function renderSales(){
+  const list=document.getElementById('salesList');
+  if(!salesCache.length){list.innerHTML='<div class="empty">Aucune vente.</div>';caDay.textContent=caWeek.textContent=caMonth.textContent='0 Ar';document.getElementById('topList').innerHTML='<div class="empty">Aucune vente.</div>';renderPredictions();return;}
+  list.innerHTML=salesCache.map(s=>{
+    const dt=new Date(s.date||0).toLocaleString('fr-FR');
+    const pm=s.paymentMethod?(s.paymentMethod==='mvola'?'📱 MVola':s.paymentMethod==='orangemoney'?'🟠 OM':'💵 Espèces'):'';
+    return `<div class="sale"><div class="info"><div class="rid">${esc(s.receiptId)} ${pm}</div><div class="meta">${dt}${s.client?' • '+esc(s.client):''} • ${(s.items||[]).length} article(s)</div></div><div class="amt">${fmt(s.total)}<div class="l">encaissé</div></div><div class="act"><button onclick="reReceipt('${s.id}')" title="Reçu PDF">🧾</button>${s.clientPhone?`<button onclick="sendSaleWhatsApp('${s.id}')" title="WhatsApp">📱</button>`:''}</div></div>`;
+  }).join('');
+  const now=new Date();
+  const startDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const startWeek=now.getTime()-7*86400000;
+  const startMonth=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  let d=0,w=0,m=0;
+  salesCache.forEach(s=>{const t=s.date||0;if(t>=startDay)d+=s.total;if(t>=startWeek)w+=s.total;if(t>=startMonth)m+=s.total;});
+  caDay.textContent=fmt(d);caWeek.textContent=fmt(w);caMonth.textContent=fmt(m);
+  const agg={};salesCache.forEach(s=>(s.items||[]).forEach(it=>{if(!agg[it.name])agg[it.name]={qty:0,amt:0};agg[it.name].qty+=it.qty;agg[it.name].amt+=it.price*it.qty;}));
+  const top=Object.keys(agg).map(k=>({name:k,...agg[k]})).sort((a,b)=>b.amt-a.amt).slice(0,5);
+  const max=top.length?top[0].amt:1;
+document.getElementById('topList').innerHTML=top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div class="bar" style="width:${Math.max(8,(t.amt/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.amt)}</div></div>`).join('');
+  renderPredictions();
+}
+window.reReceipt=(id)=>{
+  if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
+  const s=salesCache.find(x=>x.id===id);if(!s)return;try{makePDF(s.receiptId,s.total,s.items||[],new Date(s.date||0).toLocaleString('fr-FR'),s.paymentMethod||'cash');}catch(e){toast('⚠️ PDF: mode Navigateur requis');}
+};
+document.getElementById('exportCsvBtn').onclick=()=>{
+  if(userSubscription==='free'){toast('⚠️ CSV réservé au plan Pro');openSubModal();return;}
+  if(!salesCache.length){toast('Aucune vente');return;}
+  let csv='\uFEFFDate;Recu;Client;Produit;Qte;Prix;Total;Paiement\n';
+  salesCache.forEach(s=>{const dt=new Date(s.date||0).toLocaleString('fr-FR');const pm=s.paymentMethod||'cash';(s.items||[]).forEach(it=>{csv+=[dt,s.receiptId,(s.client||'').replace(/;/g,' '),it.name,it.qty,it.price,it.price*it.qty,pm].join(';')+'\n';});});
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ventes-omnistock.csv';a.click();URL.revokeObjectURL(url);
+  toast('📄 CSV exporté');
+};
+</script>
+</body>
+</html>
