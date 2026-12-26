@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .btn-ghost{background:none;color:var(--accent);border:1px solid var(--border)}
 .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
-header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hrow .logo{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
 .hrow .logo span{color:var(--accent)}
@@ -71,7 +71,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .cart-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
 .cart-line .rm{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px}
 .cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:12px 0;color:var(--green)}
-.sale{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .sale{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sale .info{flex:1;min-width:0}
 .sale .rid{font-weight:700;font-size:14px}
 .sale .meta{font-size:12px;color:var(--muted);margin-top:3px}
@@ -119,12 +119,22 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .badge-plan.free{background:var(--bg3);color:var(--muted)}
 .badge-plan.pro{background:var(--green);color:#fff}
 .badge-plan.business{background:var(--orange);color:#fff}
-  </style>
-  <body>
-
+#sharedAccountWarning{border:1px solid #f59e0b}
+</style>
+<body>
+  <div id="err"></div>
+<div id="loading">Chargement de Firebase…</div>
+<div id="authScreen" class="auth hidden">
+  <div class="auth-card">
+    <h1>📦 OmniStock</h1><p class="sub">Gestion de stock intelligente</p>
+    <div class="field"><label>Email</label><input type="email" id="email" placeholder="vous@email.com"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" id="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary" id="loginBtn">Connexion</button>
+    <button class="btn btn-ghost" id="signupBtn">Créer un compte</button>
+    <div class="divider">ou</div>
+    <button class="btn btn-ghost" id="googleBtn"><b>G</b> Continuer avec Google</button>
   </div>
 </div>
-
 <div id="appScreen" class="hidden">
   <header>
     <div class="hrow">
@@ -138,19 +148,16 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <button class="tab" id="tabSales">📊 Ventes</button>
     </div>
   </header>
-
   <div id="viewStock" class="wrap">
     <div id="upgradeBanner" class="banner-upgrade hidden">
       <div>⚠️ Limite gratuite atteinte (9 produits). Passez à Pro !</div>
       <button id="bannerUpgradeBtn">Voir les plans</button>
     </div>
-
     <div class="stats">
       <div class="stat b"><div class="v" id="stCount">0</div><div class="l">Produits</div></div>
       <div class="stat g"><div class="v" id="stValue">0 Ar</div><div class="l">Valeur du stock</div></div>
       <div class="stat r"><div class="v" id="stLow">0</div><div class="l">⚠️ Stock faible</div></div>
     </div>
-
     <div class="add-form">
       <div class="section-title" style="margin-top:0">➕ Ajouter un produit</div>
       <div class="field"><label>Nom du produit</label><input type="text" id="pName" placeholder="Ex: Vanille Bourbon"></div>
@@ -163,24 +170,15 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
         <div class="input-group">
           <input type="number" id="pStock" placeholder="10" style="flex:1">
           <select id="pUnit">
-            <option value="pcs">Pièce(s)</option>
-            <option value="kg">Kilo(s)</option>
-            <option value="g">Gramme(s)</option>
-            <option value="L">Litre(s)</option>
-            <option value="ml">Millilitre(s)</option>
-            <option value="sac">Sac(s)</option>
-            <option value="carton">Carton(s)</option>
-            <option value="caisse">Caisse(s)</option>
-            <option value="bot">Bouteille(s)</option>
-            <option value="sachet">Sachet(s)</option>
-            <option value="m">Mètre(s)</option>
-            <option value="paire">Paire(s)</option>
+            <option value="pcs">Pièce(s)</option><option value="kg">Kilo(s)</option><option value="g">Gramme(s)</option>
+            <option value="L">Litre(s)</option><option value="ml">Millilitre(s)</option><option value="sac">Sac(s)</option>
+            <option value="carton">Carton(s)</option><option value="caisse">Caisse(s)</option><option value="bot">Bouteille(s)</option>
+            <option value="sachet">Sachet(s)</option><option value="m">Mètre(s)</option><option value="paire">Paire(s)</option>
           </select>
         </div>
       </div>
       <button class="btn btn-primary" id="addBtn">Enregistrer le produit</button>
     </div>
-
     <div class="cart-box hidden" id="cartSection">
       <div class="section-title" style="margin-top:0">🧾 Vente en cours</div>
       <div class="field"><label>Client (optionnel)</label><input type="text" id="clientName" placeholder="Nom du client"></div>
@@ -192,19 +190,17 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <button class="btn btn-ghost" id="cartClearBtn">Annuler la vente</button>
     </div>
     <div class="search-box">
-  <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit...">
-  <button id="searchClear" class="hidden">✕</button>
+      <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit...">
+      <button id="searchClear" class="hidden">✕</button>
     </div>
-
     <div class="section-title">🗂 Mes produits</div>
     <div id="prodList"><div class="empty">Aucun produit.</div></div>
-    
     <div class="sales-card">
       <div class="section-title" style="margin-top:0">🔮 Prévisions de réappro</div>
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
-<div id="viewSales" class="wrap hidden">
+  <div id="viewSales" class="wrap hidden">
     <div class="stats">
       <div class="stat g"><div class="v" id="caDay">0 Ar</div><div class="l">CA aujourd'hui</div></div>
       <div class="stat b"><div class="v" id="caWeek">0 Ar</div><div class="l">CA 7 jours</div></div>
@@ -220,7 +216,6 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <div id="salesList"><div class="empty">Aucune vente enregistrée.</div></div>
   </div>
 </div>
-
 <div id="saleModal">
   <div class="ov" id="saleModalOv"></div>
   <div class="ct">
@@ -231,7 +226,6 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <button class="btn btn-primary" id="saleAddBtn">Ajouter au panier</button>
   </div>
 </div>
-
 <div id="payModal">
   <div class="ov" id="payModalOv"></div>
   <div class="ct">
@@ -254,7 +248,6 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     </div>
   </div>
 </div>
-
 <div id="settingsModal">
   <div class="ov" id="settingsModalOv"></div>
   <div class="ct">
@@ -268,10 +261,8 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <div class="divider"></div>
     <div class="section-title">👑 Mon abonnement</div>
     <div id="mySubInfo" style="font-size:14px;color:var(--muted);margin-bottom:10px">Chargement...</div>
-    <button class="btn btn-ghost" id="viewPlansBtn">Voir les plans d'abonnement</button>
   </div>
 </div>
-
 <div id="subModal">
   <div class="ov" id="subModalOv"></div>
   <div class="ct">
@@ -280,43 +271,20 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <p style="font-size:13px;color:var(--muted);margin-bottom:15px">Débloquez toutes les fonctionnalités d'OmniStock</p>
     <div class="plans">
       <div class="plan" data-plan="free" onclick="selectPlan('free')">
-        <div class="pname">Gratuit</div>
-        <div class="pprice">0 Ar</div>
-        <ul class="pfeatures">
-          <li>✓ Jusqu'à 9 produits</li>
-          <li>✓ Ventes illimitées</li>
-          <li>✗ Pas de reçu PDF</li>
-          <li>✗ Pas d'alertes stock</li>
-          <li>✗ Pas d'export CSV</li>
-        </ul>
+        <div class="pname">Gratuit</div><div class="pprice">0 Ar</div>
+        <ul class="pfeatures"><li>✓ Jusqu'à 9 produits</li><li>✓ Ventes illimitées</li><li>✗ Pas de reçu PDF</li><li>✗ Pas d'alertes stock</li><li>✗ Pas d'export CSV</li></ul>
       </div>
       <div class="plan popular selected" data-plan="pro" onclick="selectPlan('pro')">
-        <div class="pname">Pro ⭐</div>
-        <div class="pprice">15 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
-        <ul class="pfeatures">
-          <li>✓ Produits illimités</li>
-          <li>✓ Ventes illimitées</li>
-          <li>✓ Reçus PDF</li>
-          <li>✓ Alertes stock faible</li>
-          <li>✓ Export CSV</li>
-        </ul>
+        <div class="pname">Pro ⭐</div><div class="pprice">15 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures"><li>✓ Produits illimités</li><li>✓ Ventes illimitées</li><li>✓ Reçus PDF</li><li>✓ Alertes stock faible</li><li>✓ Export CSV</li></ul>
       </div>
       <div class="plan" data-plan="business" onclick="selectPlan('business')">
-        <div class="pname">Business</div>
-        <div class="pprice">50 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
-        <ul class="pfeatures">
-          <li>✓ Tout du plan Pro</li>
-          <li>✓ Jusqu'à 5 employés</li>
-          <li>✓ Support prioritaire</li>
-          <li>✓ Formation incluse</li>
-        </ul>
+        <div class="pname">Business</div><div class="pprice">50 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures"><li>✓ Tout du plan Pro</li><li>✓ Jusqu'à 5 employés</li><li>✓ Support prioritaire</li><li>✓ Formation incluse</li></ul>
       </div>
     </div>
     <div id="subPayment" class="hidden">
-      <div class="pay-steps">
-        <strong style="font-size:14px">💳 Pour activer le plan <span id="chosenPlanName">Pro</span> :</strong>
-        <ol id="subSteps"></ol>
-      </div>
+      <div class="pay-steps"><strong style="font-size:14px">💳 Pour activer le plan <span id="chosenPlanName">Pro</span> :</strong><ol id="subSteps"></ol></div>
       <div style="background:var(--bg3);padding:12px;border-radius:var(--r);margin:12px 0;font-size:13px">
         <strong>📱 MVola :</strong> <span style="font-family:monospace;color:var(--accent)">0348250110</span><br>
         <strong>🟠 Orange Money :</strong> <span style="font-family:monospace;color:var(--muted)">Bientôt disponible</span>
@@ -326,18 +294,9 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     </div>
   </div>
 </div>
-<a href="https://wa.me/261348250110?text=Bonjour%20OmniStock,%20j'ai%20une%20question." target="_blank" class="support-bubble" title="Contacter le support">
-  💬
-</a>
+<a href="https://wa.me/261348250110?text=Bonjour%20OmniStock,%20j'ai%20une%20question." target="_blank" class="support-bubble" title="Contacter le support">💬</a>
 <div id="toast"></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-
- <script>
 window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
 const firebaseConfig = {
   apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",
@@ -703,3 +662,4 @@ document.getElementById('exportCsvBtn').onclick=()=>{
 </script>
 </body>
 </html>
+  
