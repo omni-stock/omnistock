@@ -521,7 +521,7 @@ auth.onAuthStateChanged(user=>{
   if(user){
     showScreen('appScreen');
     document.getElementById('userEmail').textContent=user.email||'connecté';
-    listenProducts();listenSales();loadPayConfig();
+    listenProducts();listenSales();listenMovements();loadPayConfig();
     const userRef = db.collection('users').doc(user.uid);
     userRef.get().then(doc=>{
       if(!doc.exists){
@@ -602,7 +602,7 @@ document.getElementById('addBtn').onclick=async()=>{
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
     if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,code:code,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
-    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
+    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');logMove('add',name,stock,'Ajout initial');
     pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value=pCode.value='';document.getElementById('pPurchasePrice').value='';
   }catch(e){toast('❌ '+e.message);}
 };
@@ -804,6 +804,32 @@ function makePDF(recId,total,items,dateStr,payMethod){
        toast('✏️ Produit modifié');
      }catch(e){toast('❌ '+e.message);}
    };
+     let movementsCache=[];
+   function logMove(type,name,qty,detail){
+     try{db.collection('movements').add({ownerUid:currentUser.uid,type,name,qty,detail,date:Date.now()});}catch(e){}
+   }
+   function listenMovements(){
+     if(window.unsubMov)window.unsubMov();
+     window.unsubMov=db.collection('movements').where('ownerUid','==',currentUser.uid).limit(50).onSnapshot(snap=>{
+       movementsCache=[];snap.forEach(d=>movementsCache.push({id:d.id,...d.data()}));
+       movementsCache.sort((a,b)=>(b.date||0)-(a.date||0));
+       renderMovements();
+     },err=>{});
+   }
+   function renderMovements(){
+     const list=document.getElementById('movList');
+     let s=0,a=0;
+     movementsCache.forEach(m=>{if(m.type==='sale')s++;if(m.type==='add')a++;});
+     document.getElementById('movCount').textContent=movementsCache.length;
+     document.getElementById('movSales').textContent=s;
+     document.getElementById('movAdds').textContent=a;
+     if(!movementsCache.length){list.innerHTML='<div class="empty">Aucun mouvement.</div>';return;}
+     const icons={sale:'🛒',add:'➕',edit:'✏️',delete:'🗑'};
+     list.innerHTML=movementsCache.map(m=>{
+       const d=new Date(m.date||0).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+       return `<div class="mov-item mov-${m.type}"><div class="mov-icon">${icons[m.type]||'📦'}</div><div class="mov-info"><div class="mov-name">${esc(m.name)}</div><div class="mov-detail">${esc(m.detail||'')}<div class="mov-date">${d}</div></div></div><div class="mov-qty">${m.qty>0?'+':''}${m.qty}</div></div>`;
+     }).join('');
+   }
 function listenSales(){
   if(unsubSales)unsubSales();
   unsubSales=db.collection('sales').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
