@@ -541,13 +541,13 @@ function renderPredictions(){
 
 document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
-  const name=pName.value.trim(),cat=pCat.value.trim(),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
+  const name=pName.value.trim(),cat=pCat.value.trim(),purchasePrice=Number(document.getElementById('pPurchasePrice').value),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
   if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
-    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
-    else{await db.collection('products').add({name,category:cat,price,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
-    pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value='';
+    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
+    else{await db.collection('products').add({name,category:cat,price,purchasePrice,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');}
+    pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value='';document.getElementById('pPurchasePrice').value='';
   }catch(e){toast('❌ '+e.message);}
 };
 window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)+d)});}catch(e){toast('❌ '+e.message);}};
