@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+  <meta name="description" content="OmniStock - L'app de gestion de stock pour commerçants malgaches.">
+  <meta property="og:title" content="OmniStock - Gestion de stock intelligente">
+  <meta property="og:description" content="Fini le cahier. Gérez votre stock, envoyez des reçus WhatsApp et prévoyez vos ruptures.">
+  <meta property="og:type" content="website">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OmniStock — Gestion de stock</title>
@@ -18,7 +22,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .field label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:5px}
 .field input,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;font-size:15px}
 .field input:focus,.field select:focus{border-color:var(--accent)}
-     .search-box{position:relative;margin-bottom:12px}
+.search-box{position:relative;margin-bottom:12px}
 .search-box input{width:100%;padding:12px 40px 12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;outline:none}
 .search-box input:focus{border-color:var(--accent)}
 #searchClear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer}
@@ -29,7 +33,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .btn-ghost{background:none;color:var(--accent);border:1px solid var(--border)}
 .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
-header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hrow .logo{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
 .hrow .logo span{color:var(--accent)}
@@ -62,7 +66,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .prod .stock .l{font-size:10px;color:var(--muted)}
 .prod .ctrl{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .prod .ctrl button{width:36px;height:30px;border:none;border-radius:6px;cursor:pointer;font-size:15px;font-weight:700}
-.sell{background:var(--accent);color:#fff} .plus{background:var(--green);color:#fff} .minus{background:var(--orange);color:#fff} .del{background:var(--red);color:#fff}
+.sell{background:var(--accent);color:#fff} .plus{background:var(--green);color:#fff} .minus{background:var(--orange);color:#fff} .del{background:var(--red);color:#fff} .edit{background:#8b5cf6;color:#fff}
 .empty{text-align:center;color:var(--muted);padding:40px;font-size:14px}
 .cart-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
 .cart-line .rm{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px}
@@ -79,15 +83,15 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .topitem .bar{height:6px;background:var(--accent);border-radius:3px;margin-top:4px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:11px 18px;border-radius:var(--r);font-size:14px;opacity:0;transition:.3s;z-index:99;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-     .support-bubble{position:fixed;bottom:25px;right:25px;width:60px;height:60px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;text-decoration:none;box-shadow:0 4px 15px rgba(37,211,102,0.4);z-index:999;transition:transform 0.2s}
+.support-bubble{position:fixed;bottom:25px;right:25px;width:60px;height:60px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;text-decoration:none;box-shadow:0 4px 15px rgba(37,211,102,0.4);z-index:999;transition:transform 0.2s}
 .support-bubble:hover{transform:scale(1.1)}
 #loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200;font-size:15px;color:var(--muted)}
-#saleModal,#payModal,#settingsModal,#subModal{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;padding:20px}
-#saleModal.on,#payModal.on,#settingsModal.on,#subModal.on{display:flex}
-#saleModal .ov,#payModal .ov,#settingsModal .ov,#subModal .ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
-#saleModal .ct,#payModal .ct,#settingsModal .ct,#subModal .ct{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);max-width:420px;width:100%;padding:20px;max-height:90vh;overflow-y:auto}
-#saleModal h3,#payModal h3,#settingsModal h3,#subModal h3{margin-bottom:14px}
-#saleModal .x,#payModal .x,#settingsModal .x,#subModal .x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
+#saleModal,#payModal,#settingsModal,#subModal,#editModal{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;padding:20px}
+#saleModal.on,#payModal.on,#settingsModal.on,#subModal.on,#editModal.on{display:flex}
+#saleModal .ov,#payModal .ov,#settingsModal .ov,#subModal .ov,#editModal .ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+#saleModal .ct,#payModal .ct,#settingsModal .ct,#subModal .ct,#editModal .ct{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);max-width:420px;width:100%;padding:20px;max-height:90vh;overflow-y:auto}
+#saleModal h3,#payModal h3,#settingsModal h3,#subModal h3,#editModal h3{margin-bottom:14px}
+#saleModal .x,#payModal .x,#settingsModal .x,#subModal .x,#editModal .x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
 .pay-method{background:var(--bg3);border:2px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px;cursor:pointer;transition:.2s;position:relative}
 .pay-method:hover,.pay-method.selected{border-color:var(--accent);background:#253045}
 .pay-method.disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
@@ -115,25 +119,20 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 .badge-plan.free{background:var(--bg3);color:var(--muted)}
 .badge-plan.pro{background:var(--green);color:#fff}
 .badge-plan.business{background:var(--orange);color:#fff}
-   .edit{background:#8b5cf6;color:#fff}
-   #editModal{display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;padding:20px}
-   #editModal.on{display:flex}
-   #editModal .ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
-   #editModal .ct{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);max-width:420px;width:100%;padding:20px;max-height:90vh;overflow-y:auto}
-   #editModal .x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
-     .mov-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
-   .mov-item .mov-icon{font-size:20px;margin-right:10px}
-   .mov-item .mov-info{flex:1;min-width:0}
-   .mov-item .mov-name{font-weight:700}
-   .mov-item .mov-detail{font-size:11px;color:var(--muted);margin-top:2px}
-   .mov-item .mov-date{font-size:10px;color:var(--muted)}
-   .mov-item .mov-qty{font-weight:700;text-align:right;flex-shrink:0}
-   .mov-sale .mov-qty{color:var(--green)}
-   .mov-add .mov-qty{color:var(--accent)}
-   .mov-edit .mov-qty{color:var(--orange)}
-   .mov-delete .mov-qty{color:var(--red)}
-</style>
-     <body>
+#sharedAccountWarning{border:1px solid #f59e0b}
+.mov-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.mov-item .mov-icon{font-size:20px;margin-right:10px}
+.mov-item .mov-info{flex:1;min-width:0}
+.mov-item .mov-name{font-weight:700}
+.mov-item .mov-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.mov-item .mov-date{font-size:10px;color:var(--muted)}
+.mov-item .mov-qty{font-weight:700;text-align:right;flex-shrink:0}
+.mov-sale .mov-qty{color:var(--green)}
+.mov-add .mov-qty{color:var(--accent)}
+.mov-edit .mov-qty{color:var(--orange)}
+.mov-delete .mov-qty{color:var(--red)}
+             </style>
+             <body>
 <div id="err"></div>
 <div id="loading">Chargement de Firebase…</div>
 
@@ -159,8 +158,9 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     </div>
     <div class="tabs">
       <button class="tab on" id="tabStock">📦 Stock</button>
-      <button class="tab" id="tabSales">📊 Ventes</button><button class="tab" id="tabProfit">💰 Bénéfices</button>
-         <button class="tab" id="tabMovements">🔄 Mouvements</button>
+      <button class="tab" id="tabSales">📊 Ventes</button>
+      <button class="tab" id="tabProfit">💰 Bénéfices</button>
+      <button class="tab" id="tabMovements">🔄 Mouvements</button>
     </div>
   </header>
 
@@ -169,92 +169,56 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <div>⚠️ Limite gratuite atteinte (9 produits). Passez à Pro !</div>
       <button id="bannerUpgradeBtn">Voir les plans</button>
     </div>
-
     <div class="stats">
       <div class="stat b"><div class="v" id="stCount">0</div><div class="l">Produits</div></div>
       <div class="stat g"><div class="v" id="stValue">0 Ar</div><div class="l">Valeur du stock</div></div>
       <div class="stat r"><div class="v" id="stLow">0</div><div class="l">⚠️ Stock faible</div></div>
     </div>
-
     <div class="add-form">
       <div class="section-title" style="margin-top:0">➕ Ajouter un produit</div>
       <div class="field"><label>Nom du produit</label><input type="text" id="pName" placeholder="Ex: Vanille Bourbon"></div>
-         <div class="field"><label>Code produit (optionnel)</label><input type="text" id="pCode" placeholder="Ex: ALIM-001" style="text-transform:uppercase"></div>
+      <div class="field"><label>Code produit (optionnel)</label><input type="text" id="pCode" placeholder="Ex: ALIM-001" style="text-transform:uppercase"></div>
       <div class="grid2">
         <div class="field"><label>Catégorie</label><input type="text" id="pCat" placeholder="Ex: Épices"></div>
-        <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="pPurchasePrice" placeholder="150000"></div><div class="field"><label>Prix (Ar)</label><input type="number" id="pPrice" placeholder="180000"></div>
+        <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="pPurchasePrice" placeholder="150000"></div>
+        <div class="field"><label>Prix de vente (Ar)</label><input type="number" id="pPrice" placeholder="180000"></div>
       </div>
       <div class="field">
         <label>Quantité en stock</label>
         <div class="input-group">
           <input type="number" id="pStock" placeholder="10" style="flex:1">
           <select id="pUnit">
-            <option value="pcs">Pièce(s)</option>
-            <option value="kg">Kilo(s)</option>
-            <option value="g">Gramme(s)</option>
-            <option value="L">Litre(s)</option>
-            <option value="ml">Millilitre(s)</option>
-            <option value="sac">Sac(s)</option>
-            <option value="carton">Carton(s)</option>
-            <option value="caisse">Caisse(s)</option>
-            <option value="bot">Bouteille(s)</option>
-            <option value="sachet">Sachet(s)</option>
-            <option value="m">Mètre(s)</option>
-            <option value="paire">Paire(s)</option>
+            <option value="pcs">Pièce(s)</option><option value="kg">Kilo(s)</option><option value="g">Gramme(s)</option>
+            <option value="L">Litre(s)</option><option value="ml">Millilitre(s)</option><option value="sac">Sac(s)</option>
+            <option value="carton">Carton(s)</option><option value="caisse">Caisse(s)</option><option value="bot">Bouteille(s)</option>
+            <option value="sachet">Sachet(s)</option><option value="m">Mètre(s)</option><option value="paire">Paire(s)</option>
           </select>
         </div>
       </div>
       <button class="btn btn-primary" id="addBtn">Enregistrer le produit</button>
     </div>
-
     <div class="cart-box hidden" id="cartSection">
       <div class="section-title" style="margin-top:0">🧾 Vente en cours</div>
       <div class="field"><label>Client (optionnel)</label><input type="text" id="clientName" placeholder="Nom du client"></div>
-      <div class="field"><label>Numéro WhatsApp</label><input type="tel" id="clientPhone" placeholder="034 82 501 10"></div>
+      <div class="field"><label>Numéro WhatsApp</label><input type="tel" id="clientPhone" placeholder="034 00 000 00"></div>
       <button class="btn btn-ghost" id="waCartBtn">📱 Envoyer la facture par WhatsApp</button>
       <div id="cartList"></div>
       <div class="cart-total"><span>Total</span><span id="cartTotal">0 Ar</span></div>
       <button class="btn btn-primary" id="checkoutBtn">💳 Payer &amp; Reçu PDF</button>
       <button class="btn btn-ghost" id="cartClearBtn">Annuler la vente</button>
     </div>
-<div class="search-box">
-  <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit...">
-  <button id="searchClear" class="hidden">✕</button>
-</div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Rechercher un produit...">
+      <button id="searchClear" class="hidden">✕</button>
+    </div>
     <div class="section-title">🗂 Mes produits</div>
     <div id="prodList"><div class="empty">Aucun produit.</div></div>
-    
     <div class="sales-card">
       <div class="section-title" style="margin-top:0">🔮 Prévisions de réappro</div>
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
-     <div id="viewMovements" class="wrap hidden">
-     <div class="stats">
-       <div class="stat b"><div class="v" id="movCount">0</div><div class="l">Mouvements (7j)</div></div>
-       <div class="stat g"><div class="v" id="movSales">0</div><div class="l">Ventes</div></div>
-       <div class="stat o"><div class="v" id="movAdds">0</div><div class="l">Ajouts stock</div></div>
-     </div>
-     <div class="sales-card">
-       <div class="section-title" style="margin-top:0">📋 Historique des mouvements</div>
-       <div id="movList"><div class="empty">Aucun mouvement.</div></div>
-     </div>
-     </div>
-<div id="viewProfit" class="wrap hidden">
-     <div class="stats">
-       <div class="stat g"><div class="v" id="profitDay">0 Ar</div><div class="l">Bénéfice aujourd'hui</div></div>
-       <div class="stat b"><div class="v" id="profitWeek">0 Ar</div><div class="l">Bénéfice 7 jours</div></div>
-       <div class="stat o"><div class="v" id="profitMonth">0 Ar</div><div class="l">Bénéfice ce mois</div></div>
-     </div>
-     <div class="sales-card">
-       <div class="section-title" style="margin-top:0">🏆 Top produits rentables</div>
-       <div id="topProfitList"><div class="empty">Pas assez de données.</div></div>
-     </div>
-     <div class="sales-card">
-       <div class="section-title" style="margin-top:0">⚠️ Marges faibles</div>
-       <div id="lowMarginList"><div class="empty">Aucun produit à faible marge.</div></div>
-     </div>
-   </div>
+
   <div id="viewSales" class="wrap hidden">
     <div class="stats">
       <div class="stat g"><div class="v" id="caDay">0 Ar</div><div class="l">CA aujourd'hui</div></div>
@@ -269,6 +233,34 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <button class="btn btn-ghost" id="exportCsvBtn" style="width:auto;margin:0;padding:8px 14px">⬇️ CSV</button>
     </div>
     <div id="salesList"><div class="empty">Aucune vente enregistrée.</div></div>
+  </div>
+
+  <div id="viewProfit" class="wrap hidden">
+    <div class="stats">
+      <div class="stat g"><div class="v" id="profitDay">0 Ar</div><div class="l">Bénéfice aujourd'hui</div></div>
+      <div class="stat b"><div class="v" id="profitWeek">0 Ar</div><div class="l">Bénéfice 7 jours</div></div>
+      <div class="stat o"><div class="v" id="profitMonth">0 Ar</div><div class="l">Bénéfice ce mois</div></div>
+    </div>
+    <div class="sales-card">
+      <div class="section-title" style="margin-top:0">🏆 Top produits rentables</div>
+      <div id="topProfitList"><div class="empty">Pas assez de données.</div></div>
+    </div>
+    <div class="sales-card">
+      <div class="section-title" style="margin-top:0">⚠️ Marges faibles</div>
+      <div id="lowMarginList"><div class="empty">Aucun produit à faible marge.</div></div>
+    </div>
+  </div>
+
+  <div id="viewMovements" class="wrap hidden">
+    <div class="stats">
+      <div class="stat b"><div class="v" id="movCount">0</div><div class="l">Mouvements (7j)</div></div>
+      <div class="stat g"><div class="v" id="movSales">0</div><div class="l">Ventes</div></div>
+      <div class="stat o"><div class="v" id="movAdds">0</div><div class="l">Ajouts stock</div></div>
+    </div>
+    <div class="sales-card">
+      <div class="section-title" style="margin-top:0">📋 Historique des mouvements</div>
+      <div id="movList"><div class="empty">Aucun mouvement.</div></div>
+    </div>
   </div>
 </div>
 
@@ -319,7 +311,10 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <div class="divider"></div>
     <div class="section-title">👑 Mon abonnement</div>
     <div id="mySubInfo" style="font-size:14px;color:var(--muted);margin-bottom:10px">Chargement...</div>
-    <button class="btn btn-ghost" id="viewPlansBtn">Voir les plans d'abonnement</button>
+    <div id="sharedAccountWarning" class="hidden" style="background:#fef3c7;color:#92400e;padding:10px;border-radius:8px;font-size:13px;margin-bottom:10px">
+      ⚠️ <strong>Compte partagé</strong><br>
+      Ce compte est utilisé par plusieurs personnes. Ne changez pas le mot de passe. Contactez le propriétaire.
+    </div>
   </div>
 </div>
 
@@ -331,43 +326,20 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <p style="font-size:13px;color:var(--muted);margin-bottom:15px">Débloquez toutes les fonctionnalités d'OmniStock</p>
     <div class="plans">
       <div class="plan" data-plan="free" onclick="selectPlan('free')">
-        <div class="pname">Gratuit</div>
-        <div class="pprice">0 Ar</div>
-        <ul class="pfeatures">
-          <li>✓ Jusqu'à 9 produits</li>
-          <li>✓ Ventes illimitées</li>
-          <li>✗ Pas de reçu PDF</li>
-          <li>✗ Pas d'alertes stock</li>
-          <li>✗ Pas d'export CSV</li>
-        </ul>
+        <div class="pname">Gratuit</div><div class="pprice">0 Ar</div>
+        <ul class="pfeatures"><li>✓ Jusqu'à 9 produits</li><li>✓ Ventes illimitées</li><li>✗ Pas de reçu PDF</li><li>✗ Pas d'alertes stock</li><li>✗ Pas d'export CSV</li></ul>
       </div>
       <div class="plan popular selected" data-plan="pro" onclick="selectPlan('pro')">
-        <div class="pname">Pro ⭐</div>
-        <div class="pprice">15 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
-        <ul class="pfeatures">
-          <li>✓ Produits illimités</li>
-          <li>✓ Ventes illimitées</li>
-          <li>✓ Reçus PDF</li>
-          <li>✓ Alertes stock faible</li>
-          <li>✓ Export CSV</li>
-        </ul>
+        <div class="pname">Pro ⭐</div><div class="pprice">15 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures"><li>✓ Produits illimités</li><li>✓ Ventes illimitées</li><li>✓ Reçus PDF</li><li>✓ Alertes stock faible</li><li>✓ Export CSV</li></ul>
       </div>
       <div class="plan" data-plan="business" onclick="selectPlan('business')">
-        <div class="pname">Business</div>
-        <div class="pprice">50 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
-        <ul class="pfeatures">
-          <li>✓ Tout du plan Pro</li>
-          <li>✓ Jusqu'à 5 employés</li>
-          <li>✓ Support prioritaire</li>
-          <li>✓ Formation incluse</li>
-        </ul>
+        <div class="pname">Business</div><div class="pprice">50 000 Ar<span style="font-size:12px;color:var(--muted);font-weight:400">/mois</span></div>
+        <ul class="pfeatures"><li>✓ Tout du plan Pro</li><li>✓ Jusqu'à 5 employés</li><li>✓ Support prioritaire</li><li>✓ Formation incluse</li></ul>
       </div>
     </div>
     <div id="subPayment" class="hidden">
-      <div class="pay-steps">
-        <strong style="font-size:14px">💳 Pour activer le plan <span id="chosenPlanName">Pro</span> :</strong>
-        <ol id="subSteps"></ol>
-      </div>
+      <div class="pay-steps"><strong style="font-size:14px">💳 Pour activer le plan <span id="chosenPlanName">Pro</span> :</strong><ol id="subSteps"></ol></div>
       <div style="background:var(--bg3);padding:12px;border-radius:var(--r);margin:12px 0;font-size:13px">
         <strong>📱 MVola :</strong> <span style="font-family:monospace;color:var(--accent)">0348250110</span><br>
         <strong>🟠 Orange Money :</strong> <span style="font-family:monospace;color:var(--muted)">Bientôt disponible</span>
@@ -377,35 +349,35 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     </div>
   </div>
 </div>
-          <div id="editModal">
-     <div class="ov" id="editModalOv"></div>
-     <div class="ct">
-       <button class="x" id="editClose">✕</button>
-       <h3>✏️ Modifier le produit</h3>
-          <div class="field"><label>Nom</label><input type="text" id="eName"></div>
-       <div class="field"><label>Code</label><input type="text" id="eCode" style="text-transform:uppercase"></div>
-       <div class="grid2">
-         <div class="field"><label>Catégorie</label><input type="text" id="eCat"></div>
-         <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="ePurchasePrice"></div>
-       </div>
-       <div class="grid2">
-         <div class="field"><label>Prix de vente (Ar)</label><input type="number" id="ePrice"></div>
-         <div class="field"><label>Quantité</label><input type="number" id="eStock"></div>
-       </div>
-       <div class="field"><label>Unité</label>
-         <select id="eUnit">
-           <option value="pcs">Pièce(s)</option><option value="kg">Kilo(s)</option><option value="g">Gramme(s)</option>
-           <option value="L">Litre(s)</option><option value="ml">Millilitre(s)</option><option value="sac">Sac(s)</option>
-           <option value="carton">Carton(s)</option><option value="caisse">Caisse(s)</option><option value="bot">Bouteille(s)</option>
-           <option value="sachet">Sachet(s)</option><option value="m">Mètre(s)</option><option value="paire">Paire(s)</option>
-         </select>
-       </div>
-       <button class="btn btn-primary" id="saveEditBtn">💾 Enregistrer les modifications</button>
-     </div>
-          </div>
-<a href="https://wa.me/261348250110?text=Bonjour%20OmniStock,%20j'ai%20une%20question." target="_blank" class="support-bubble" title="Contacter le support">
-  💬
-</a>
+
+<div id="editModal">
+  <div class="ov" id="editModalOv"></div>
+  <div class="ct">
+    <button class="x" id="editClose">✕</button>
+    <h3>✏️ Modifier le produit</h3>
+    <div class="field"><label>Nom</label><input type="text" id="eName"></div>
+    <div class="field"><label>Code</label><input type="text" id="eCode" style="text-transform:uppercase"></div>
+    <div class="grid2">
+      <div class="field"><label>Catégorie</label><input type="text" id="eCat"></div>
+      <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="ePurchasePrice"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Prix de vente (Ar)</label><input type="number" id="ePrice"></div>
+      <div class="field"><label>Quantité</label><input type="number" id="eStock"></div>
+    </div>
+    <div class="field"><label>Unité</label>
+      <select id="eUnit">
+        <option value="pcs">Pièce(s)</option><option value="kg">Kilo(s)</option><option value="g">Gramme(s)</option>
+        <option value="L">Litre(s)</option><option value="ml">Millilitre(s)</option><option value="sac">Sac(s)</option>
+        <option value="carton">Carton(s)</option><option value="caisse">Caisse(s)</option><option value="bot">Bouteille(s)</option>
+        <option value="sachet">Sachet(s)</option><option value="m">Mètre(s)</option><option value="paire">Paire(s)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="saveEditBtn">💾 Enregistrer les modifications</button>
+  </div>
+</div>
+
+<a href="https://wa.me/261348250110?text=Bonjour%20OmniStock,%20j'ai%20une%20question." target="_blank" class="support-bubble" title="Contacter le support">💬</a>
 <div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -413,7 +385,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
+     window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
 const firebaseConfig = {
   apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",
   authDomain:"omnistock-7f8d6.firebaseapp.com",
@@ -427,6 +399,7 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 let currentUser=null, userSubscription='free', unsubProducts=null, unsubSales=null;
 let productsCache=[], salesCache=[], cart=[], saleTarget=null;
+let movementsCache=[], unsubMov=null;
 let payConfig={mvola:'',om:'',seller:'OmniStock'};
 let selectedPayMethod=null, selectedPlan='pro';
 const REORDER_THRESHOLD = 5;
@@ -468,23 +441,30 @@ function updateMySubInfo(){
   else if(userSubscription==='business'){info.innerHTML='Plan actuel : <strong style="color:var(--orange)">BUSINESS</strong><br><span style="font-size:12px">Multi-utilisateurs + support VIP</span>';}
 }
 function canUseFeature(feature){if(userSubscription==='free'){toast('⚠️ Fonctionnalité réservée au plan Pro (15 000 Ar/mois)');openSubModal();return false;}return true;}
+
 document.getElementById('tabStock').onclick=()=>switchTab('stock');
-document.getElementById('tabSales').onclick=()=>switchTab('sales');document.getElementById('tabProfit').onclick=()=>switchTab('profit');
+document.getElementById('tabSales').onclick=()=>switchTab('sales');
+document.getElementById('tabProfit').onclick=()=>switchTab('profit');
+document.getElementById('tabMovements').onclick=()=>switchTab('movements');
 function switchTab(t){
   document.getElementById('tabStock').classList.toggle('on',t==='stock');
-  document.getElementById('tabSales').classList.toggle('on',t==='sales');document.getElementById('tabProfit').onclick=()=>switchTab('profit');document.getElementById('tabMovements').onclick=()=>switchTab('movements');
+  document.getElementById('tabSales').classList.toggle('on',t==='sales');
+  document.getElementById('tabProfit').classList.toggle('on',t==='profit');
+  document.getElementById('tabMovements').classList.toggle('on',t==='movements');
   document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
-  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');if(t==='profit')updateProfitStats();document.getElementById('viewMovements').classList.toggle('hidden',t!=='movements');
+  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');
+  document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');
+  document.getElementById('viewMovements').classList.toggle('hidden',t!=='movements');
+  if(t==='profit')updateProfitStats();
 }
 document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
 document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
 document.getElementById('googleBtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>toast('Google: '+e.message));};
 document.getElementById('logoutBtn').onclick=()=>auth.signOut();
-document.getElementById('settingsBtn').onclick=()=>{document.getElementById('settingsModal').classList.add('on');updateMySubInfo();};
+document.getElementById('settingsBtn').onclick=()=>{document.getElementById('settingsModal').classList.add('on');updateMySubInfo();const w=document.getElementById('sharedAccountWarning');if(w){if(userSubscription==='business')w.classList.remove('hidden');else w.classList.add('hidden');}};
 document.getElementById('settingsClose').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
 document.getElementById('settingsModalOv').onclick=()=>document.getElementById('settingsModal').classList.remove('on');
 document.getElementById('saveSettingsBtn').onclick=()=>{savePayConfig();document.getElementById('settingsModal').classList.remove('on');};
-document.getElementById('viewPlansBtn').onclick=()=>{document.getElementById('settingsModal').classList.remove('on');openSubModal();};
 function openSubModal(){
   document.getElementById('subPayment').classList.add('hidden');
   document.querySelectorAll('.plan').forEach(p=>p.classList.remove('selected'));
@@ -533,9 +513,9 @@ auth.onAuthStateChanged(user=>{
       } else {userSubscription=doc.data().subscription||'free';updatePlanBadge();updateUpgradeBanner();updateMySubInfo();}
     }).catch(err=>{console.log('User doc error:',err);userSubscription='free';updatePlanBadge();});
     switchTab('stock');
-  } else {if(unsubProducts)unsubProducts();if(unsubSales)unsubSales();showScreen('authScreen');}
+  } else {if(unsubProducts)unsubProducts();if(unsubSales)unsubSales();if(unsubMov)unsubMov();showScreen('authScreen');}
 });
-     function listenProducts(){
+function listenProducts(){
   if(unsubProducts)unsubProducts();
   unsubProducts=db.collection('products').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
     productsCache=[];snap.forEach(d=>productsCache.push({id:d.id,...d.data()}));
@@ -545,13 +525,13 @@ auth.onAuthStateChanged(user=>{
     const low=productsCache.filter(p=>p.stock<REORDER_THRESHOLD);
     if(low.length>0 && userSubscription!=='free')toast('⚠️ '+low.length+' produit(s) en stock faible');
   },err=>toast('⚠️ '+err.message));
-     }
-     function renderProducts(items){
+}
+function renderProducts(items){
   const list=document.getElementById('prodList');
   if(!items.length){list.innerHTML='<div class="empty">Aucun produit.</div>';return;}
   list.innerHTML=items.map(p=>{
     const isLow = p.stock < REORDER_THRESHOLD;
-    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.code||'')} ${esc(p.code?'· ':'')}${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button><button class="edit" onclick="openEdit('${p.id}')">✏️</button></div></div></div></div>`;
+    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.code||'')} ${esc(p.code?'· ':'')}${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button><button class="edit" onclick="openEdit('${p.id}')">✏️</button></div></div>`;
   }).join('');
 }
 function applySearch(){
@@ -567,7 +547,6 @@ function applySearch(){
 document.getElementById('searchInput').oninput=applySearch;
 document.getElementById('searchClear').onclick=()=>{document.getElementById('searchInput').value='';applySearch();};
 function updateStats(items){let v=0,low=0;items.forEach(p=>{v+=(p.price||0)*(p.stock||0);if((p.stock||0)<REORDER_THRESHOLD)low++;});stCount.textContent=items.length;stValue.textContent=fmt(v);stLow.textContent=low;}
-
 function renderPredictions(){
   const el=document.getElementById('predList');
   if(!el)return;
@@ -594,20 +573,78 @@ function renderPredictions(){
   if(!rows.length){el.innerHTML='<div class="empty">Vends quelques produits pour voir les prévisions.</div>';return;}
   el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
 }
-
-document.getElementById('addBtn').onclick=async()=>{
+function logMove(type,name,qty,detail){
+  try{db.collection('movements').add({ownerUid:currentUser.uid,type,type_,name,qty,detail,date:Date.now()});}catch(e){}
+}
+function listenMovements(){
+  if(unsubMov)unsubMov();
+  unsubMov=db.collection('movements').where('ownerUid','==',currentUser.uid).limit(50).onSnapshot(snap=>{
+    movementsCache=[];snap.forEach(d=>movementsCache.push({id:d.id,...d.data()}));
+    movementsCache.sort((a,b)=>(b.date||0)-(a.date||0));
+    renderMovements();
+  },err=>{});
+}
+function renderMovements(){
+  const list=document.getElementById('movList');
+  if(!list)return;
+  let s=0,a=0;
+  movementsCache.forEach(m=>{if(m.type==='sale')s++;if(m.type==='add')a++;});
+  document.getElementById('movCount').textContent=movementsCache.length;
+  document.getElementById('movSales').textContent=s;
+  document.getElementById('movAdds').textContent=a;
+  if(!movementsCache.length){list.innerHTML='<div class="empty">Aucun mouvement.</div>';return;}
+  const icons={sale:'🛒',add:'➕',edit:'✏️',delete:'🗑'};
+  list.innerHTML=movementsCache.map(m=>{
+    const d=new Date(m.date||0).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<div class="mov-item mov-${m.type}"><div class="mov-icon">${icons[m.type]||'📦'}</div><div class="mov-info"><div class="mov-name">${esc(m.name)}</div><div class="mov-detail">${esc(m.detail||'')}<div class="mov-date">${d}</div></div></div><div class="mov-qty">${m.qty>0?'+':''}${m.qty}</div></div>`;
+  }).join('');
+}
+function updateProfitStats(){
+  const now=Date.now();
+  const startDay=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime();
+  const startWeek=now-7*86400000;
+  const startMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
+  let d=0,w=0,m=0;const agg={};
+  salesCache.forEach(s=>{
+    let sp=0;
+    (s.items||[]).forEach(it=>{
+      const p=productsCache.find(x=>x.name===it.name);
+      if(p&&p.purchasePrice){sp+=(it.price-p.purchasePrice)*it.qty;}
+    });
+    if((s.date||0)>=startDay)d+=sp;
+    if((s.date||0)>=startWeek)w+=sp;
+    if((s.date||0)>=startMonth)m+=sp;
+    (s.items||[]).forEach(it=>{
+      const p=productsCache.find(x=>x.name===it.name);
+      if(p&&p.purchasePrice){
+        if(!agg[it.name])agg[it.name]={profit:0,qty:0,mp:((it.price-p.purchasePrice)/it.price)*100};
+        agg[it.name].profit+=(it.price-p.purchasePrice)*it.qty;
+        agg[it.name].qty+=it.qty;
+      }
+    });
+  });
+  document.getElementById('profitDay').textContent=fmt(d);
+  document.getElementById('profitWeek').textContent=fmt(w);
+  document.getElementById('profitMonth').textContent=fmt(m);
+  const top=Object.entries(agg).map(([name,v])=>({name,...v})).sort((a,b)=>b.profit-a.profit).slice(0,5);
+  const max=top.length?top[0].profit:1;
+  document.getElementById('topProfitList').innerHTML=top.length?top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div style="font-size:11px;color:var(--muted)">Marge: ${t.mp.toFixed(1)}%</div><div class="bar" style="width:${Math.max(8,(t.profit/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.profit)}</div></div>`).join(''):'<div class="empty">Pas assez de données.</div>';
+  const low=productsCache.filter(p=>p.purchasePrice&&p.price&&((p.price-p.purchasePrice)/p.price)*100<10).map(p=>{const mp=((p.price-p.purchasePrice)/p.price)*100;return `<div class="topitem"><div style="flex:1"><div>${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">Achat: ${fmt(p.purchasePrice)} | Vente: ${fmt(p.price)}</div></div><div style="font-weight:700;color:var(--red)">${mp.toFixed(1)}% ⚠️</div></div>`;});
+  document.getElementById('lowMarginList').innerHTML=low.length?low.join(''):'<div class="empty">Aucun produit à faible marge.</div>';
+                                                                                                                                                                                                                                                                                     }
+     document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
   const code=pCode.value.trim().toUpperCase(),name=pName.value.trim(),cat=pCat.value.trim(),purchasePrice=Number(document.getElementById('pPurchasePrice').value),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
   if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
-    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,code:code,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');}
-    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');logMove('add',name,stock,'Ajout initial');
+    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,code:code,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');logMove('add',name,stock,'Approvisionnement');}
+    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');logMove('add',name,stock,'Ajout initial');}
     pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value=pCode.value='';document.getElementById('pPurchasePrice').value='';
   }catch(e){toast('❌ '+e.message);}
 };
-window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();await r.update({stock:Math.max(0,(doc.data().stock||0)+d)});}catch(e){toast('❌ '+e.message);}};
-window.delProduct=async(id)=>{if(!confirm('Supprimer ce produit ?'))return;try{await db.collection('products').doc(id).delete();toast('🗑 Supprimé');}catch(e){toast('❌ '+e.message);}};
+window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();const p=doc.data();await r.update({stock:Math.max(0,(p.stock||0)+d)});logMove(d>0?'add':'delete',p.name,d,d>0?'Ajustement +':'Ajustement -');}catch(e){toast('❌ '+e.message);}};
+window.delProduct=async(id)=>{if(!confirm('Supprimer ce produit ?'))return;try{const p=productsCache.find(x=>x.id===id);await db.collection('products').doc(id).delete();if(p)logMove('delete',p.name,p.stock,'Suppression');toast('🗑 Supprimé');}catch(e){toast('❌ '+e.message);}};
 window.openSale=(id)=>{
   const p=productsCache.find(x=>x.id===id);if(!p)return;saleTarget=p;
   document.getElementById('saleTitle').textContent='Vendre : '+p.name;
@@ -635,7 +672,6 @@ function renderCart(){
 }
 window.rmCart=(i)=>{cart.splice(i,1);renderCart();};
 document.getElementById('cartClearBtn').onclick=()=>{cart=[];renderCart();};
-
 function buildReceiptText(recId,total,items,dateStr,payMethod,client){
   const pm=payMethod==='mvola'?'MVola':payMethod==='orangemoney'?'Orange Money':'Espèces';
   let t='*'+(payConfig.seller||'OmniStock').toUpperCase()+'*\n';
@@ -668,7 +704,6 @@ function sendSaleWhatsApp(id){
   openWA(s.clientPhone||'',txt);
 }
 document.getElementById('waCartBtn').onclick=sendCartWhatsApp;
-
 document.getElementById('checkoutBtn').onclick=()=>{
   if(!cart.length){toast('Panier vide');return;}
   if(userSubscription==='free'){toast('⚠️ PDF réservé au plan Pro');openSubModal();return;}
@@ -713,6 +748,7 @@ document.getElementById('confirmPayBtn').onclick=async()=>{
     const recId='REC-'+Date.now().toString(36).toUpperCase();
     const now=Date.now();
     await db.collection('sales').add({ownerUid:currentUser.uid,receiptId:recId,client:document.getElementById('clientName').value||'',clientPhone:document.getElementById('clientPhone').value||'',items:cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),total:total,date:now,paymentMethod:selectedPayMethod,paymentStatus:'confirmed'});
+    cart.forEach(c=>{const p=productsCache.find(x=>x.id===c.id);if(p)logMove('sale',p.name,-c.qty,'Vente '+recId);});
     const snapCart=cart.map(c=>({...c}));
     cart=[];document.getElementById('clientName').value='';document.getElementById('clientPhone').value='';renderCart();
     document.getElementById('payModal').classList.remove('on');
@@ -738,98 +774,6 @@ function makePDF(recId,total,items,dateStr,payMethod){
   y+=40;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(120);doc.text('Merci - '+payConfig.seller,W/2,y,{align:'center'});
   doc.save('recu-'+recId+'.pdf');
 }
-     function updateProfitStats(){
-  const now=Date.now();
-  const startDay=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime();
-  const startWeek=now-7*86400000;
-  const startMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
-  let d=0,w=0,m=0;const agg={};
-  salesCache.forEach(s=>{
-    let sp=0;
-    (s.items||[]).forEach(it=>{
-      const p=productsCache.find(x=>x.name===it.name);
-      if(p&&p.purchasePrice){sp+=(it.price-p.purchasePrice)*it.qty;}
-    });
-    if((s.date||0)>=startDay)d+=sp;
-    if((s.date||0)>=startWeek)w+=sp;
-    if((s.date||0)>=startMonth)m+=sp;
-    (s.items||[]).forEach(it=>{
-      const p=productsCache.find(x=>x.name===it.name);
-      if(p&&p.purchasePrice){
-        if(!agg[it.name])agg[it.name]={profit:0,qty:0,mp:((it.price-p.purchasePrice)/it.price)*100};
-        agg[it.name].profit+=(it.price-p.purchasePrice)*it.qty;
-        agg[it.name].qty+=it.qty;
-      }
-    });
-  });
-  document.getElementById('profitDay').textContent=fmt(d);
-  document.getElementById('profitWeek').textContent=fmt(w);
-  document.getElementById('profitMonth').textContent=fmt(m);
-  const top=Object.entries(agg).map(([name,v])=>({name,...v})).sort((a,b)=>b.profit-a.profit).slice(0,5);
-  const max=top.length?top[0].profit:1;
-  document.getElementById('topProfitList').innerHTML=top.length?top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div style="font-size:11px;color:var(--muted)">Marge: ${t.mp.toFixed(1)}%</div><div class="bar" style="width:${Math.max(8,(t.profit/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.profit)}</div></div>`).join(''):'<div class="empty">Pas assez de données.</div>';
-  const low=productsCache.filter(p=>p.purchasePrice&&p.price&&((p.price-p.purchasePrice)/p.price)*100<10).map(p=>{const mp=((p.price-p.purchasePrice)/p.price)*100;return `<div class="topitem"><div style="flex:1"><div>${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">Achat: ${fmt(p.purchasePrice)} | Vente: ${fmt(p.price)}</div></div><div style="font-weight:700;color:var(--red)">${mp.toFixed(1)}% ⚠️</div></div>`;});
-  document.getElementById('lowMarginList').innerHTML=low.length?low.join(''):'<div class="empty">Aucun produit à faible marge.</div>';
-     }
-     window.openEdit=(id)=>{
-     const p=productsCache.find(x=>x.id===id);if(!p)return;
-     window.editingId=id;
-     document.getElementById('eName').value=p.name||'';
-          document.getElementById('eCode').value=p.code||'';
-     document.getElementById('eCat').value=p.category||'';
-     document.getElementById('ePurchasePrice').value=p.purchasePrice||'';
-     document.getElementById('ePrice').value=p.price||'';
-     document.getElementById('eStock').value=p.stock||0;
-     document.getElementById('eUnit').value=p.unit||'pcs';
-     document.getElementById('editModal').classList.add('on');
-   };
-   document.getElementById('editClose').onclick=()=>document.getElementById('editModal').classList.remove('on');
-   document.getElementById('editModalOv').onclick=()=>document.getElementById('editModal').classList.remove('on');
-   document.getElementById('saveEditBtn').onclick=async()=>{
-     if(!window.editingId)return;
-     const pp=Number(document.getElementById('ePurchasePrice').value);
-     const sp=Number(document.getElementById('ePrice').value);
-     if(!pp||!sp){toast('Remplis prix d\'achat ET prix de vente');return;}
-     if(sp<pp){toast('⚠️ Prix de vente < achat = marge négative');return;}
-     try{
-       await db.collection('products').doc(window.editingId).update({
-         name:document.getElementById('eName').value.trim(),
-            code:document.getElementById('eCode').value.trim().toUpperCase(),
-         category:document.getElementById('eCat').value.trim(),
-         purchasePrice:pp,price:sp,
-         stock:Number(document.getElementById('eStock').value),
-         unit:document.getElementById('eUnit').value
-       });
-       document.getElementById('editModal').classList.remove('on');
-       toast('✏️ Produit modifié');
-     }catch(e){toast('❌ '+e.message);}
-   };
-     let movementsCache=[];
-   function logMove(type,name,qty,detail){
-     try{db.collection('movements').add({ownerUid:currentUser.uid,type,name,qty,detail,date:Date.now()});}catch(e){}
-   }
-   function listenMovements(){
-     if(window.unsubMov)window.unsubMov();
-     window.unsubMov=db.collection('movements').where('ownerUid','==',currentUser.uid).limit(50).onSnapshot(snap=>{
-       movementsCache=[];snap.forEach(d=>movementsCache.push({id:d.id,...d.data()}));
-       movementsCache.sort((a,b)=>(b.date||0)-(a.date||0));
-       renderMovements();
-     },err=>{});
-   }
-   function renderMovements(){
-     const list=document.getElementById('movList');
-     let s=0,a=0;
-     movementsCache.forEach(m=>{if(m.type==='sale')s++;if(m.type==='add')a++;});
-     document.getElementById('movCount').textContent=movementsCache.length;
-     document.getElementById('movSales').textContent=s;
-     document.getElementById('movAdds').textContent=a;
-     if(!movementsCache.length){list.innerHTML='<div class="empty">Aucun mouvement.</div>';return;}
-     const icons={sale:'🛒',add:'➕',edit:'✏️',delete:'🗑'};
-     list.innerHTML=movementsCache.map(m=>{
-       const d=new Date(m.date||0).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-       return `<div class="mov-item mov-${m.type}"><div class="mov-icon">${icons[m.type]||'📦'}</div><div class="mov-info"><div class="mov-name">${esc(m.name)}</div><div class="mov-detail">${esc(m.detail||'')}<div class="mov-date">${d}</div></div></div><div class="mov-qty">${m.qty>0?'+':''}${m.qty}</div></div>`;
-     }).join('');
-   }
 function listenSales(){
   if(unsubSales)unsubSales();
   unsubSales=db.collection('sales').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
@@ -870,6 +814,41 @@ document.getElementById('exportCsvBtn').onclick=()=>{
   salesCache.forEach(s=>{const dt=new Date(s.date||0).toLocaleString('fr-FR');const pm=s.paymentMethod||'cash';(s.items||[]).forEach(it=>{csv+=[dt,s.receiptId,(s.client||'').replace(/;/g,' '),it.name,it.qty,it.price,it.price*it.qty,pm].join(';')+'\n';});});
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ventes-omnistock.csv';a.click();URL.revokeObjectURL(url);
   toast('📄 CSV exporté');
+};
+window.openEdit=(id)=>{
+  const p=productsCache.find(x=>x.id===id);if(!p)return;
+  window.editingId=id;
+  document.getElementById('eName').value=p.name||'';
+  document.getElementById('eCode').value=p.code||'';
+  document.getElementById('eCat').value=p.category||'';
+  document.getElementById('ePurchasePrice').value=p.purchasePrice||'';
+  document.getElementById('ePrice').value=p.price||'';
+  document.getElementById('eStock').value=p.stock||0;
+  document.getElementById('eUnit').value=p.unit||'pcs';
+  document.getElementById('editModal').classList.add('on');
+};
+document.getElementById('editClose').onclick=()=>document.getElementById('editModal').classList.remove('on');
+document.getElementById('editModalOv').onclick=()=>document.getElementById('editModal').classList.remove('on');
+document.getElementById('saveEditBtn').onclick=async()=>{
+  if(!window.editingId)return;
+  const pp=Number(document.getElementById('ePurchasePrice').value);
+  const sp=Number(document.getElementById('ePrice').value);
+  if(!pp||!sp){toast('Remplis prix d\'achat ET prix de vente');return;}
+  if(sp<pp){toast('⚠️ Prix de vente < achat = marge négative');return;}
+  try{
+    const oldP=productsCache.find(x=>x.id===window.editingId);
+    await db.collection('products').doc(window.editingId).update({
+      name:document.getElementById('eName').value.trim(),
+      code:document.getElementById('eCode').value.trim().toUpperCase(),
+      category:document.getElementById('eCat').value.trim(),
+      purchasePrice:pp,price:sp,
+      stock:Number(document.getElementById('eStock').value),
+      unit:document.getElementById('eUnit').value
+    });
+    if(oldP)logMove('edit',oldP.name,0,'Modification');
+    document.getElementById('editModal').classList.remove('on');
+    toast('✏️ Produit modifié');
+  }catch(e){toast('❌ '+e.message);}
 };
 </script>
 </body>
