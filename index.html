@@ -574,7 +574,7 @@ function renderPredictions(){
   el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
 }
 function logMove(type,name,qty,detail){
-  try{db.collection('movements').add({ownerUid:currentUser.uid,type,type_,name,qty,detail,date:Date.now()});}catch(e){}
+  try{db.collection('movements').add({ownerUid:currentUser.uid,type,name,qty,detail,date:Date.now()});}catch(e){}
 }
 function listenMovements(){
   if(unsubMov)unsubMov();
