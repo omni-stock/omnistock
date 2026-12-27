@@ -121,6 +121,17 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
    #editModal .ov{position:absolute;inset:0;background:rgba(0,0,0,.7)}
    #editModal .ct{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);max-width:420px;width:100%;padding:20px;max-height:90vh;overflow-y:auto}
    #editModal .x{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
+     .mov-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+   .mov-item .mov-icon{font-size:20px;margin-right:10px}
+   .mov-item .mov-info{flex:1;min-width:0}
+   .mov-item .mov-name{font-weight:700}
+   .mov-item .mov-detail{font-size:11px;color:var(--muted);margin-top:2px}
+   .mov-item .mov-date{font-size:10px;color:var(--muted)}
+   .mov-item .mov-qty{font-weight:700;text-align:right;flex-shrink:0}
+   .mov-sale .mov-qty{color:var(--green)}
+   .mov-add .mov-qty{color:var(--accent)}
+   .mov-edit .mov-qty{color:var(--orange)}
+   .mov-delete .mov-qty{color:var(--red)}
 </style>
      <body>
 <div id="err"></div>
@@ -149,6 +160,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     <div class="tabs">
       <button class="tab on" id="tabStock">📦 Stock</button>
       <button class="tab" id="tabSales">📊 Ventes</button><button class="tab" id="tabProfit">💰 Bénéfices</button>
+         <button class="tab" id="tabMovements">🔄 Mouvements</button>
     </div>
   </header>
 
@@ -217,6 +229,17 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
+     <div id="viewMovements" class="wrap hidden">
+     <div class="stats">
+       <div class="stat b"><div class="v" id="movCount">0</div><div class="l">Mouvements (7j)</div></div>
+       <div class="stat g"><div class="v" id="movSales">0</div><div class="l">Ventes</div></div>
+       <div class="stat o"><div class="v" id="movAdds">0</div><div class="l">Ajouts stock</div></div>
+     </div>
+     <div class="sales-card">
+       <div class="section-title" style="margin-top:0">📋 Historique des mouvements</div>
+       <div id="movList"><div class="empty">Aucun mouvement.</div></div>
+     </div>
+     </div>
 <div id="viewProfit" class="wrap hidden">
      <div class="stats">
        <div class="stat g"><div class="v" id="profitDay">0 Ar</div><div class="l">Bénéfice aujourd'hui</div></div>
