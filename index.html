@@ -418,7 +418,7 @@ function switchTab(t){
   document.getElementById('tabStock').classList.toggle('on',t==='stock');
   document.getElementById('tabSales').classList.toggle('on',t==='sales');document.getElementById('tabProfit').classList.toggle('on',t==='profit');
   document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
-  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');
+  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');if(t==='profit')updateProfitStats();
 }
 document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
 document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
@@ -682,6 +682,39 @@ function makePDF(recId,total,items,dateStr,payMethod){
   y+=40;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(120);doc.text('Merci - '+payConfig.seller,W/2,y,{align:'center'});
   doc.save('recu-'+recId+'.pdf');
 }
+     function updateProfitStats(){
+  const now=Date.now();
+  const startDay=new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime();
+  const startWeek=now-7*86400000;
+  const startMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime();
+  let d=0,w=0,m=0;const agg={};
+  salesCache.forEach(s=>{
+    let sp=0;
+    (s.items||[]).forEach(it=>{
+      const p=productsCache.find(x=>x.name===it.name);
+      if(p&&p.purchasePrice){sp+=(it.price-p.purchasePrice)*it.qty;}
+    });
+    if((s.date||0)>=startDay)d+=sp;
+    if((s.date||0)>=startWeek)w+=sp;
+    if((s.date||0)>=startMonth)m+=sp;
+    (s.items||[]).forEach(it=>{
+      const p=productsCache.find(x=>x.name===it.name);
+      if(p&&p.purchasePrice){
+        if(!agg[it.name])agg[it.name]={profit:0,qty:0,mp:((it.price-p.purchasePrice)/it.price)*100};
+        agg[it.name].profit+=(it.price-p.purchasePrice)*it.qty;
+        agg[it.name].qty+=it.qty;
+      }
+    });
+  });
+  document.getElementById('profitDay').textContent=fmt(d);
+  document.getElementById('profitWeek').textContent=fmt(w);
+  document.getElementById('profitMonth').textContent=fmt(m);
+  const top=Object.entries(agg).map(([name,v])=>({name,...v})).sort((a,b)=>b.profit-a.profit).slice(0,5);
+  const max=top.length?top[0].profit:1;
+  document.getElementById('topProfitList').innerHTML=top.length?top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div style="font-size:11px;color:var(--muted)">Marge: ${t.mp.toFixed(1)}%</div><div class="bar" style="width:${Math.max(8,(t.profit/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.profit)}</div></div>`).join(''):'<div class="empty">Pas assez de données.</div>';
+  const low=productsCache.filter(p=>p.purchasePrice&&p.price&&((p.price-p.purchasePrice)/p.price)*100<10).map(p=>{const mp=((p.price-p.purchasePrice)/p.price)*100;return `<div class="topitem"><div style="flex:1"><div>${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">Achat: ${fmt(p.purchasePrice)} | Vente: ${fmt(p.price)}</div></div><div style="font-weight:700;color:var(--red)">${mp.toFixed(1)}% ⚠️</div></div>`;});
+  document.getElementById('lowMarginList').innerHTML=low.length?low.join(''):'<div class="empty">Aucun produit à faible marge.</div>';
+     }
 function listenSales(){
   if(unsubSales)unsubSales();
   unsubSales=db.collection('sales').where('ownerUid','==',currentUser.uid).onSnapshot(snap=>{
