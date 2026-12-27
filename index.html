@@ -142,7 +142,7 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
     </div>
     <div class="tabs">
       <button class="tab on" id="tabStock">📦 Stock</button>
-      <button class="tab" id="tabSales">📊 Ventes</button>
+      <button class="tab" id="tabSales">📊 Ventes</button><button class="tab" id="tabProfit">💰 Bénéfices</button>
     </div>
   </header>
 
@@ -210,7 +210,21 @@ header{padding:14px 16px 0;background:var(--bg2);border-bottom:1px solid var(--b
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
-
+<div id="viewProfit" class="wrap hidden">
+     <div class="stats">
+       <div class="stat g"><div class="v" id="profitDay">0 Ar</div><div class="l">Bénéfice aujourd'hui</div></div>
+       <div class="stat b"><div class="v" id="profitWeek">0 Ar</div><div class="l">Bénéfice 7 jours</div></div>
+       <div class="stat o"><div class="v" id="profitMonth">0 Ar</div><div class="l">Bénéfice ce mois</div></div>
+     </div>
+     <div class="sales-card">
+       <div class="section-title" style="margin-top:0">🏆 Top produits rentables</div>
+       <div id="topProfitList"><div class="empty">Pas assez de données.</div></div>
+     </div>
+     <div class="sales-card">
+       <div class="section-title" style="margin-top:0">⚠️ Marges faibles</div>
+       <div id="lowMarginList"><div class="empty">Aucun produit à faible marge.</div></div>
+     </div>
+   </div>
   <div id="viewSales" class="wrap hidden">
     <div class="stats">
       <div class="stat g"><div class="v" id="caDay">0 Ar</div><div class="l">CA aujourd'hui</div></div>
@@ -399,12 +413,12 @@ function updateMySubInfo(){
 }
 function canUseFeature(feature){if(userSubscription==='free'){toast('⚠️ Fonctionnalité réservée au plan Pro (15 000 Ar/mois)');openSubModal();return false;}return true;}
 document.getElementById('tabStock').onclick=()=>switchTab('stock');
-document.getElementById('tabSales').onclick=()=>switchTab('sales');
+document.getElementById('tabSales').onclick=()=>switchTab('sales');document.getElementById('tabProfit').onclick=()=>switchTab('profit');
 function switchTab(t){
   document.getElementById('tabStock').classList.toggle('on',t==='stock');
-  document.getElementById('tabSales').classList.toggle('on',t==='sales');
+  document.getElementById('tabSales').classList.toggle('on',t==='sales');document.getElementById('tabProfit').classList.toggle('on',t==='profit');
   document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
-  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');
+  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');
 }
 document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
 document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
