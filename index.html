@@ -521,7 +521,7 @@ auth.onAuthStateChanged(user=>{
   if(user){
     showScreen('appScreen');
     document.getElementById('userEmail').textContent=user.email||'connecté';
-    listenProducts();listenSales();listenMovements();loadPayConfig();
+    listenProducts();listenSales();loadPayConfig();
     const userRef = db.collection('users').doc(user.uid);
     userRef.get().then(doc=>{
       if(!doc.exists){
