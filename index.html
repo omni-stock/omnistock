@@ -472,9 +472,9 @@ document.getElementById('tabStock').onclick=()=>switchTab('stock');
 document.getElementById('tabSales').onclick=()=>switchTab('sales');document.getElementById('tabProfit').onclick=()=>switchTab('profit');
 function switchTab(t){
   document.getElementById('tabStock').classList.toggle('on',t==='stock');
-  document.getElementById('tabSales').classList.toggle('on',t==='sales');document.getElementById('tabProfit').classList.toggle('on',t==='profit');
+  document.getElementById('tabSales').classList.toggle('on',t==='sales');document.getElementById('tabProfit').onclick=()=>switchTab('profit');document.getElementById('tabMovements').onclick=()=>switchTab('movements');
   document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
-  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');if(t==='profit')updateProfitStats();
+  document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');if(t==='profit')updateProfitStats();document.getElementById('viewMovements').classList.toggle('hidden',t!=='movements');
 }
 document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
 document.getElementById('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword(email.value,password.value);toast('✅ Compte créé !');}catch(e){toast('❌ '+e.message);}};
@@ -521,7 +521,7 @@ auth.onAuthStateChanged(user=>{
   if(user){
     showScreen('appScreen');
     document.getElementById('userEmail').textContent=user.email||'connecté';
-    listenProducts();listenSales();loadPayConfig();
+    listenProducts();listenSales();listenMovements();loadPayConfig();
     const userRef = db.collection('users').doc(user.uid);
     userRef.get().then(doc=>{
       if(!doc.exists){
