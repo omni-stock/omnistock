@@ -28,6 +28,7 @@ body.light header{background:linear-gradient(180deg,rgba(255,253,247,.96),rgba(2
 .badge.free{background:var(--overlay);color:var(--muted)}
 .badge.pro{background:linear-gradient(135deg,var(--green),#15803d);color:#fff}
 .badge.business{background:linear-gradient(135deg,var(--amber),var(--amber-d));color:#241300}
+.badge.wait{background:linear-gradient(135deg,var(--cyan),#0891b2);color:#062a30}
 .hsp{flex:1}
 .hbtn{background:var(--overlay);border:1px solid var(--border);color:var(--ink);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;transition:.2s;text-decoration:none}
 .hbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
@@ -90,10 +91,12 @@ canvas{width:100%;height:100%;display:block}
 .sact button{width:36px;height:32px;border:none;border-radius:8px;background:var(--overlay);color:var(--ink);font-size:14px}
 .sact button:hover{background:var(--violet);color:#fff}
 .empty{text-align:center;color:var(--muted);padding:34px;font-size:13px}
-.req{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;flex-wrap:wrap}
+.req{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;flex-wrap:wrap}
 .req .sp{flex:1}
+.req .rinfo{min-width:160px}
+.req select{padding:8px;background:var(--overlay);border:1px solid var(--border);border-radius:8px;color:var(--ink)}
 .req button{padding:8px 12px;border-radius:8px;border:none;font-weight:700;font-size:12px}
-.ok{background:var(--green);color:#fff}.no{background:var(--overlay);color:var(--red);border:1px solid var(--border)!important}
+.ok{background:var(--green);color:#fff}.no{background:var(--overlay);color:var(--red);border:1px solid var(--border)!important}.msg{background:var(--blue);color:#fff}
 .drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(460px,100%);background:linear-gradient(180deg,var(--overlay),var(--bg));border-left:1px solid var(--border);padding:20px;overflow-y:auto;transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.3,1);box-shadow:-20px 0 50px rgba(0,0,0,.45)}
 .drawer.on{transform:none}
 .drawer .x{background:var(--surface);border:1px solid var(--border);color:var(--ink);width:30px;height:30px;border-radius:8px;float:right}
@@ -150,7 +153,9 @@ canvas{width:100%;height:100%;display:block}
     <div class="chartbox"><canvas id="chart"></canvas></div>
     <div class="legend"><span><i style="background:var(--grey)"></i>Gratuit</span><span><i style="background:var(--green)"></i>Pro</span><span><i style="background:var(--amber)"></i>Business</span><span><i style="background:var(--blue)"></i>CA / jour</span><span><i style="background:var(--violet)"></i>Inscriptions / jour</span><span><i style="background:var(--magenta)"></i>Crédits / jour</span></div>
   </div>
-  <div class="card"><div class="ctitle">👑 Demandes d'abonnement <span class="badge pro" id="reqCount">0</span></div><div id="reqList"></div></div>
+  <div class="card"><div class="ctitle">💳 Validation des paiements <span class="badge wait" id="reqCount">0</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Quand un vendeur paie et envoie sa preuve, sa demande apparaît ici. Choisis la durée puis <b>✅ Activer</b>. Tu peux confirmer au vendeur par email/WhatsApp.</div>
+    <div id="reqList"></div></div>
   <div class="toolbar">
     <div class="search"><input id="q" placeholder="🔍 Rechercher un vendeur (email)…"><button id="qClear" class="hidden">✕</button></div>
     <select id="fPlan"><option value="all">Tous plans</option><option value="free">Gratuit</option><option value="pro">Pro</option><option value="business">Business</option></select>
@@ -192,7 +197,7 @@ let F={q:'',plan:'all',sort:'recent'},sel=new Set(),views=[],order=[],undoSnap=n
 try{views=JSON.parse(localStorage.getItem('omni_admin_views')||'[]');}catch(e){views=[];}
 try{order=JSON.parse(localStorage.getItem('omni_admin_order')||'[]');}catch(e){order=[];}
 let tt=null,undoFn=null;
-function toast(m,undo){$('toastMsg').textContent=m;const u=$('toastUndo');if(undo){u.classList.remove('hidden');undoFn=undo;u.onclick=()=>{undoFn&&undoFn();hideToast();};}else{u.classList.add('hidden');undoFn=null;}$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,4200);}
+function toast(m,undo){$('toastMsg').textContent=m;const u=$('toastUndo');if(undo){u.classList.remove('hidden');undoFn=undo;u.onclick=()=>{undoFn&&undoFn();hideToast();};}else{u.classList.add('hidden');undoFn=null;}$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,4500);}
 function hideToast(){$('toast').classList.remove('on');}
 function seedDemo(){
   const now=Date.now();
@@ -211,7 +216,7 @@ function seedDemo(){
     sessions.push({id:'se'+ui,ownerUid:u.uid,status:ui%3===0?'open':'closed',openedAt:now-2*DAY,closedAt:ui%3===0?0:now-1*DAY,openingCash:20000,cashTotal:150000,creditTotal:40000,expectedCash:170000,countedCash:168000,variance:-2000,salesCount:ns,sellerEmail:u.email});
     if(ui%2===0)team.push({id:'t'+ui,ownerUid:u.uid,email:'vendeur'+ui+'@gmail.com',name:'Vendeur '+ui,role:ui%4===0?'gerant':'vendeur',active:true});
   });
-  const requests=[{id:'r1',uid:'demo1',email:em[1],plan:'pro',price:15000,status:'pending',createdAt:now-2*DAY},{id:'r2',uid:'demo4',email:em[4],plan:'business',price:50000,status:'pending',createdAt:now-1*DAY}];
+  const requests=[{id:'r1',uid:'demo1',email:em[1],plan:'pro',price:15000,status:'pending',createdAt:now-2*DAY,proof:'MVola 15 000 Ar reçu'},{id:'r2',uid:'demo4',email:em[4],plan:'business',price:50000,status:'pending',createdAt:now-1*DAY,proof:'MVola 50 000 Ar reçu'}];
   D={users,products,sales,requests,team,sessions,clients};
 }
 function loadLive(){
@@ -257,10 +262,11 @@ function renderSellers(){
   if(!l.length){$('sellerList').innerHTML='<div class="empty">Aucun vendeur ne correspond.</div>';return;}
   $('sellerList').innerHTML=l.map((u,i)=>{
     const a=agg(u.uid);const plan=u.subscription||'free';
+    const wait=D.requests.some(r=>r.uid===u.uid&&r.status==='pending');
     return '<div class="seller '+(sel.has(u.uid)?'sel':'')+'" data-uid="'+u.uid+'" draggable="true" style="--i:'+i+'">'
     +'<span class="grip" title="Glisser pour réordonner">⠿</span>'
     +'<input type="checkbox" data-act="sel" '+(sel.has(u.uid)?'checked':'')+'>'
-    +'<div class="sinfo"><div class="semail">'+esc(u.email||u.uid)+'</div><div class="smeta">Inscrit '+new Date(u.createdAt||0).toLocaleDateString('fr-FR')+' · '+a.products+' produits · '+a.sales+' ventes'+(a.sess?' · caisse ouverte':'')+'</div></div>'
+    +'<div class="sinfo"><div class="semail">'+esc(u.email||u.uid)+(wait?' <span class="badge wait">⏳ PAIEMENT</span>':'')+'</div><div class="smeta">Inscrit '+new Date(u.createdAt||0).toLocaleDateString('fr-FR')+' · '+a.products+' produits · '+a.sales+' ventes'+(a.sess?' · caisse ouverte':'')+'</div></div>'
     +'<span class="badge '+plan+' hm">'+plan.toUpperCase()+'</span>'
     +'<div class="snum hm"><div class="v" style="color:var(--green)">'+fmt(a.ca)+'</div><div class="l">CA</div></div>'
     +'<div class="snum hm"><div class="v" style="color:var(--magenta)">'+fmt(a.credit)+'</div><div class="l">crédits</div></div>'
@@ -295,22 +301,37 @@ function bulkPlan(plan){
   sel.clear();renderBulk();
   toast('👑 '+uids.length+' vendeur(s) → '+plan.toUpperCase(),()=>{undoSnap.forEach(s=>applyPlan(s.uid,s.plan,s.end));undoSnap=null;toast('↩️ Plans restaurés');});
 }
+function setReq(id,status,extra){
+  if(session==='live'){db.collection('subscription_requests').doc(id).update(Object.assign({status},extra||{})).catch(e=>toast('❌ '+e.message));}
+  else{const r=D.requests.find(x=>x.id===id);if(status==='pending'){if(r)Object.assign(r,extra||{},{status:'pending'});}else{D.requests=D.requests.filter(x=>x.id!==id);}renderAll();}
+}
 function renderReqs(){
   $('reqCount').textContent=D.requests.length;
-  $('reqList').innerHTML=D.requests.length?D.requests.map(r=>'<div class="req"><div><b>'+esc(r.email||r.uid)+'</b><div style="color:var(--muted);font-size:11px">'+esc(r.plan)+' · '+fmt(r.price)+' Ar · '+new Date(r.createdAt||0).toLocaleDateString('fr-FR')+'</div></div><span class="sp"></span><button class="ok" data-ok="'+r.id+'">✅ Activer</button><button class="no" data-no="'+r.id+'">✕</button></div>').join(''):'<div class="empty">Aucune demande en attente.</div>';
+  $('reqList').innerHTML=D.requests.length?D.requests.map(r=>'<div class="req"><div class="rinfo"><b>'+esc(r.email||r.uid)+'</b><div style="color:var(--muted);font-size:11px">'+esc(r.plan)+' · '+fmt(r.price)+' Ar · '+new Date(r.createdAt||0).toLocaleDateString('fr-FR')+(r.proof?'<br>🧾 '+esc(r.proof):'')+'</div></div><span class="sp"></span><select id="dur_'+r.id+'"><option value="30">30 jours</option><option value="365">1 an</option></select><button class="ok" data-ok="'+r.id+'">✅ Activer</button><button class="msg" data-msg="'+r.id+'">✉️ Confirmer</button><button class="no" data-no="'+r.id+'">✕</button></div>').join(''):'<div class="empty">Aucun paiement en attente de validation.</div>';
 }
 $('reqList').addEventListener('click',e=>{
-  const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');
-  if(ok){const r=D.requests.find(x=>x.id===ok.dataset.ok);if(!r)return;
-    if(session==='live'){db.collection('users').doc(r.uid).update({subscription:r.plan,subscriptionEnd:Date.now()+30*DAY});db.collection('subscription_requests').doc(r.id).update({status:'approved'});}
-    else{const u=D.users.find(x=>x.uid===r.uid);if(u){u.subscription=r.plan;u.subscriptionEnd=Date.now()+30*DAY;}D.requests=D.requests.filter(x=>x.id!==r.id);renderAll();}
-    toast('✅ Abonnement activé pour '+esc(r.email));}
-  if(no){const id=no.dataset.no;const r=D.requests.find(x=>x.id===id);
-    if(session==='live')db.collection('subscription_requests').doc(id).update({status:'rejected'});
-    else{D.requests=D.requests.filter(x=>x.id!==id);renderAll();}
-    toast('Demande rejetée',()=>{if(session==='live')db.collection('subscription_requests').doc(id).update({status:'pending'});else if(r){D.requests.push(r);renderAll();}});}
+  const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]'),msg=e.target.closest('[data-msg]');
+  if(ok){
+    const r=D.requests.find(x=>x.id===ok.dataset.ok);if(!r)return;
+    const dur=+($('dur_'+r.id)||{value:30}).value||30;
+    const prev=snapshot([r.uid])[0];
+    applyPlan(r.uid,r.plan,Date.now()+dur*DAY);
+    setReq(r.id,'approved',{approvedAt:Date.now(),approvedBy:CREATOR,durationDays:dur});
+    toast('✅ '+esc(r.email)+' → '+r.plan.toUpperCase()+' ('+dur+' j)',()=>{applyPlan(prev.uid,prev.plan,prev.end);setReq(r.id,'pending',{});if(session==='demo'&&!D.requests.find(x=>x.id===r.id))D.requests.push(r);renderAll();toast('↩️ Activation annulée');});
+  }
+  if(no){
+    const r=D.requests.find(x=>x.id===no.dataset.no);if(!r)return;
+    setReq(r.id,'rejected',{rejectedAt:Date.now()});
+    toast('Demande rejetée',()=>{setReq(r.id,'pending',{});if(session==='demo'&&!D.requests.find(x=>x.id===r.id))D.requests.push(r);renderAll();});
+  }
+  if(msg){
+    const r=D.requests.find(x=>x.id===msg.dataset.msg);if(!r)return;
+    const t='Bonjour ✅ Votre abonnement OmniStock '+String(r.plan).toUpperCase()+' est activé. Merci pour votre paiement de '+fmt(r.price)+' Ar. Bonnes ventes ! 📦';
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>{});
+    window.open('mailto:'+r.email+'?subject=OmniStock%20-%20Abonnement%20activ%C3%A9&body='+encodeURIComponent(t),'_blank');
+    toast('✉️ Message de confirmation prêt (copié)');
+  }
 });
-  <script>
 function openDrawer(uid){
   curUid=uid;const u=D.users.find(x=>x.uid===uid);if(!u)return;const a=agg(uid);
   $('dTitle').textContent=u.email||uid;
@@ -332,6 +353,7 @@ $('dPlans').addEventListener('click',e=>{
   toast('👑 Plan → '+b.dataset.plan.toUpperCase(),()=>{applyPlan(prev.uid,prev.plan,prev.end);openDrawer(prev.uid);toast('↩️ Restauré');});
 });
 $('dContact').onclick=()=>{const u=D.users.find(x=>x.uid===curUid);if(u&&u.email)window.open('mailto:'+u.email+'?subject=OmniStock%20-%20Votre%20abonnement','_blank');};
+  <script>
 function renderViews(){
   $('viewChips').innerHTML=views.map(v=>'<span class="chip"><button class="apply" data-v="'+v.id+'">'+esc(v.name)+'</button><button data-x="'+v.id+'">✕</button></span>').join('')+'<span class="chip" id="chipSave" style="border-style:dashed;color:var(--amber)">+ vue actuelle</span>';
 }
