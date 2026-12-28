@@ -353,7 +353,6 @@ $('dPlans').addEventListener('click',e=>{
   toast('👑 Plan → '+b.dataset.plan.toUpperCase(),()=>{applyPlan(prev.uid,prev.plan,prev.end);openDrawer(prev.uid);toast('↩️ Restauré');});
 });
 $('dContact').onclick=()=>{const u=D.users.find(x=>x.uid===curUid);if(u&&u.email)window.open('mailto:'+u.email+'?subject=OmniStock%20-%20Votre%20abonnement','_blank');};
-  <script>
 function renderViews(){
   $('viewChips').innerHTML=views.map(v=>'<span class="chip"><button class="apply" data-v="'+v.id+'">'+esc(v.name)+'</button><button data-x="'+v.id+'">✕</button></span>').join('')+'<span class="chip" id="chipSave" style="border-style:dashed;color:var(--amber)">+ vue actuelle</span>';
 }
