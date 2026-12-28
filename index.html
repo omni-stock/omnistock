@@ -7,7 +7,6 @@
   <meta property="og:type" content="website">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 30L32 38V58L14 50Z' fill='%238a5a2b'/%3E%3Cpath d='M32 38L50 30V50L32 58Z' fill='%23b0763a'/%3E%3Cpath d='M14 30L32 22L50 30L32 38Z' fill='%235e3d1e'/%3E%3Cpath d='M28 28L34 32L44 16L40 14L50 8L48 20L45 18L34 34Z' fill='%23ff9a1f'/%3E%3C/svg%3E">
 <title>OmniStock — Gestion de stock</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
@@ -132,8 +131,8 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 .mov-add .mov-qty{color:var(--accent)}
 .mov-edit .mov-qty{color:var(--orange)}
 .mov-delete .mov-qty{color:var(--red)}
-             </style>
-             <body>
+</style>
+<body>
 <div id="err"></div>
 <div id="loading">Chargement de Firebase…</div>
 
@@ -152,7 +151,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 <div id="appScreen" class="hidden">
   <header>
     <div class="hrow">
-      <div class="logo"><svg viewBox="0 0 64 64" style="width:28px;height:28px;margin-right:6px;vertical-align:middle"><path d="M14 30L32 38V58L14 50Z" fill="#8a5a2b"/><path d="M32 38L50 30V50L32 58Z" fill="#b0763a"/><path d="M14 30L32 22L50 30L32 38Z" fill="#5e3d1e"/><path d="M14 30L6 24L24 16L32 22Z" fill="#c98f4e"/><path d="M50 30L58 24L40 16L32 22Z" fill="#c98f4e"/><path d="M28 28L34 32L44 16L40 14L50 8L48 20L45 18L34 34Z" fill="#ff9a1f"/></svg> Omni<span style="color:#ff9a1f">Stock</span> <span id="planBadge" class="badge-plan free">GRATUIT</span></div>
+      <div class="logo">📦 Omni<span>Stock</span> <span id="planBadge" class="badge-plan free">GRATUIT</span></div>
       <div class="user" id="userEmail"></div>
       <button id="settingsBtn">⚙️</button>
       <button id="logoutBtn">Déconnexion</button>
@@ -179,7 +178,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
       <div class="section-title" style="margin-top:0">➕ Ajouter un produit</div>
       <div class="field"><label>Nom du produit</label><input type="text" id="pName" placeholder="Ex: Vanille Bourbon"></div>
       <div class="field"><label>Code produit (optionnel)</label><input type="text" id="pCode" placeholder="Ex: ALIM-001" style="text-transform:uppercase"></div>
-      <div class="field"><label>Date de péremption (optionnel)</label><input type="date" id="pExpiry"></div>
       <div class="grid2">
         <div class="field"><label>Catégorie</label><input type="text" id="pCat" placeholder="Ex: Épices"></div>
         <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="pPurchasePrice" placeholder="150000"></div>
@@ -220,8 +218,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
       <div id="predList"><div class="empty">Pas assez de données.</div></div>
     </div>
   </div>
-
-  <div id="viewSales" class="wrap hidden">
+<div id="viewSales" class="wrap hidden">
     <div class="stats">
       <div class="stat g"><div class="v" id="caDay">0 Ar</div><div class="l">CA aujourd'hui</div></div>
       <div class="stat b"><div class="v" id="caWeek">0 Ar</div><div class="l">CA 7 jours</div></div>
@@ -309,8 +306,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
     <div class="field"><label>Numéro MVola</label><input type="text" id="cfgMvola" placeholder="034 00 000 00"></div>
     <div class="field"><label>Numéro Orange Money</label><input type="text" id="cfgOm" placeholder="034 00 000 00"></div>
     <div class="field"><label>Nom du vendeur (pour le reçu)</label><input type="text" id="cfgSeller" placeholder="Votre boutique"></div>
-    <button class="btn btn-primary" id="saveEditBtn">💾 Enregistrer les modifications</button>
-    <button class="btn btn-ghost" id="expireBtn" style="margin-top:8px;color:var(--red);border-color:var(--red)">⏳ Sortie périmé (perte)</button>
+    <button class="btn btn-primary" id="saveSettingsBtn">Enregistrer</button>
     <div class="divider"></div>
     <div class="section-title">👑 Mon abonnement</div>
     <div id="mySubInfo" style="font-size:14px;color:var(--muted);margin-bottom:10px">Chargement...</div>
@@ -320,7 +316,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
     </div>
   </div>
 </div>
-
 <div id="subModal">
   <div class="ov" id="subModalOv"></div>
   <div class="ct">
@@ -360,7 +355,6 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
     <h3>✏️ Modifier le produit</h3>
     <div class="field"><label>Nom</label><input type="text" id="eName"></div>
     <div class="field"><label>Code</label><input type="text" id="eCode" style="text-transform:uppercase"></div>
-    <div class="field"><label>Date de péremption</label><input type="date" id="eExpiry"></div>
     <div class="grid2">
       <div class="field"><label>Catégorie</label><input type="text" id="eCat"></div>
       <div class="field"><label>Prix d'achat (Ar)</label><input type="number" id="ePurchasePrice"></div>
@@ -389,7 +383,7 @@ body{background:var(--bg);color:var(--text);min-height:100vh}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-     window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
+window.onerror=function(m,u,l){var b=document.getElementById('err');b.style.display='block';b.textContent='⚠ Erreur: '+m+' (ligne '+l+')';return false;};
 const firebaseConfig = {
   apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",
   authDomain:"omnistock-7f8d6.firebaseapp.com",
@@ -458,7 +452,7 @@ function switchTab(t){
   document.getElementById('viewStock').classList.toggle('hidden',t!=='stock');
   document.getElementById('viewSales').classList.toggle('hidden',t!=='sales');
   document.getElementById('viewProfit').classList.toggle('hidden',t!=='profit');
-  document.getElementById('viewMovements').classList.toggle('hidden',t!=='movements');
+document.getElementById('viewMovements').classList.toggle('hidden',t!=='movements');
   if(t==='profit')updateProfitStats();
 }
 document.getElementById('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword(email.value,password.value);}catch(e){toast('❌ '+e.message);}};
@@ -535,7 +529,7 @@ function renderProducts(items){
   if(!items.length){list.innerHTML='<div class="empty">Aucun produit.</div>';return;}
   list.innerHTML=items.map(p=>{
     const isLow = p.stock < REORDER_THRESHOLD;
-    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.code||'')} ${esc(p.code?'· ':'')}${esc(p.category||'—')}</div>${expiryBadge(p)}<div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button><button class="edit" onclick="openEdit('${p.id}')">✏️</button></div></div>`;
+    return `<div class="prod ${isLow?'alert':''}">${isLow?'<div class="badge-alert">⚠️ Stock faible</div>':''}<div class="info"><div class="name">${esc(p.name)}</div><div class="cat">${esc(p.code||'')} ${esc(p.code?'· ':'')}${esc(p.category||'—')}</div><div class="price">${fmt(p.price)}</div></div><div class="stock"><div class="n ${isLow?'low':'ok'}">${p.stock} <span style="font-size:10px;color:var(--muted)">${p.unit||'pcs'}</span></div><div class="l">en stock</div></div><div class="ctrl"><button class="sell" onclick="openSale('${p.id}')">🛒</button><button class="plus" onclick="changeStock('${p.id}',1)">+</button><button class="minus" onclick="changeStock('${p.id}',-1)">−</button><button class="del" onclick="delProduct('${p.id}')">🗑</button><button class="edit" onclick="openEdit('${p.id}')">✏️</button></div></div>`;
   }).join('');
 }
 function applySearch(){
@@ -578,7 +572,7 @@ function renderPredictions(){
   el.innerHTML=rows.map(r=>`<div class="topitem"><div style="flex:1"><div>${esc(r.name)}</div><div style="font-size:11px;color:var(--muted)">${r.stock} en stock · ${r.vDay.toFixed(1)}/jour</div></div><div style="font-weight:700;color:${r.color};text-align:right">${r.msg}</div></div>`).join('');
 }
 function logMove(type,name,qty,detail){
-  try{db.collection('movements').add({ownerUid:currentUser.uid,type,name,qty,detail,date:Date.now()});}catch(e){}
+  try{db.collection('movements').add({ownerUid:currentUser.uid,type,type_,name,qty,detail,date:Date.now()});}catch(e){}
 }
 function listenMovements(){
   if(unsubMov)unsubMov();
@@ -627,14 +621,6 @@ function updateProfitStats(){
       }
     });
   });
-  (movementsCache||[]).forEach(mv=>{
-    if(mv.type==='expiry'||mv.type==='returnLoss'){
-      const v=mv.value||0;const t=mv.date||0;
-      if(t>=startDay)d-=v;
-      if(t>=startWeek)w-=v;
-      if(t>=startMonth)m-=v;
-    }
-  });
   document.getElementById('profitDay').textContent=fmt(d);
   document.getElementById('profitWeek').textContent=fmt(w);
   document.getElementById('profitMonth').textContent=fmt(m);
@@ -643,16 +629,16 @@ function updateProfitStats(){
   document.getElementById('topProfitList').innerHTML=top.length?top.map(t=>`<div class="topitem"><div style="flex:1"><div>${esc(t.name)} — ${t.qty} vendu(s)</div><div style="font-size:11px;color:var(--muted)">Marge: ${t.mp.toFixed(1)}%</div><div class="bar" style="width:${Math.max(8,(t.profit/max)*100)}%"></div></div><div style="font-weight:700;color:var(--green)">${fmt(t.profit)}</div></div>`).join(''):'<div class="empty">Pas assez de données.</div>';
   const low=productsCache.filter(p=>p.purchasePrice&&p.price&&((p.price-p.purchasePrice)/p.price)*100<10).map(p=>{const mp=((p.price-p.purchasePrice)/p.price)*100;return `<div class="topitem"><div style="flex:1"><div>${esc(p.name)}</div><div style="font-size:11px;color:var(--muted)">Achat: ${fmt(p.purchasePrice)} | Vente: ${fmt(p.price)}</div></div><div style="font-weight:700;color:var(--red)">${mp.toFixed(1)}% ⚠️</div></div>`;});
   document.getElementById('lowMarginList').innerHTML=low.length?low.join(''):'<div class="empty">Aucun produit à faible marge.</div>';
-                                                                                                                                                                                                                                                                                     }
-     document.getElementById('addBtn').onclick=async()=>{
+}
+document.getElementById('addBtn').onclick=async()=>{
   if(userSubscription==='free' && productsCache.length>=FREE_PRODUCT_LIMIT){toast('⚠️ Limite gratuite atteinte ('+FREE_PRODUCT_LIMIT+' produits). Passez à Pro !');openSubModal();return;}
-  const code=pCode.value.trim().toUpperCase(),name=pName.value.trim(),cat=pCat.value.trim(),purchasePrice=Number(document.getElementById('pPurchasePrice').value),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;const expiry=document.getElementById('pExpiry').value?new Date(document.getElementById('pExpiry').value).getTime():0;
+  const code=pCode.value.trim().toUpperCase(),name=pName.value.trim(),cat=pCat.value.trim(),purchasePrice=Number(document.getElementById('pPurchasePrice').value),price=Number(pPrice.value),stock=Number(pStock.value),unit=pUnit.value;
   if(!name||!price||isNaN(stock)){toast('Remplissez nom, prix et quantité');return;}
   try{
     const snap=await db.collection('products').where('ownerUid','==',currentUser.uid).where('name','==',name).where('category','==',cat).get();
-    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,code:code,expiry:expiry,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');logMove('add',name,stock,'Approvisionnement');}
-    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,expiry,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');logMove('add',name,stock,'Ajout initial');}
-    pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value=pCode.value='';document.getElementById('pPurchasePrice').value='';document.getElementById('pExpiry').value='';
+    if(!snap.empty){const doc=snap.docs[0];await doc.ref.update({stock:(doc.data().stock||0)+stock,price:price,purchasePrice:purchasePrice,code:code,unit:unit});toast('✅ Stock mis à jour (+ '+stock+')');logMove('add',name,stock,'Approvisionnement');}
+    else{await db.collection('products').add({name,category:cat,price,purchasePrice,code,stock,unit:unit,ownerUid:currentUser.uid,createdAt:Date.now()});toast('✅ Produit ajouté');logMove('add',name,stock,'Ajout initial');}
+pName.value=pCat.value=pPrice.value=pStock.value=pUnit.value=pCode.value='';document.getElementById('pPurchasePrice').value='';
   }catch(e){toast('❌ '+e.message);}
 };
 window.changeStock=async(id,d)=>{try{const r=db.collection('products').doc(id);const doc=await r.get();const p=doc.data();await r.update({stock:Math.max(0,(p.stock||0)+d)});logMove(d>0?'add':'delete',p.name,d,d>0?'Ajustement +':'Ajustement -');}catch(e){toast('❌ '+e.message);}};
@@ -783,7 +769,7 @@ function makePDF(recId,total,items,dateStr,payMethod){
   items.forEach(c=>{doc.text(ascii(c.name).substring(0,40),M,y);doc.text(String(c.qty),340,y,{align:'right'});doc.text(new Intl.NumberFormat('fr-FR').format(c.price),430,y,{align:'right'});doc.text(new Intl.NumberFormat('fr-FR').format(c.price*c.qty),W-M,y,{align:'right'});y+=18;});
   y+=4;doc.setDrawColor(200);doc.line(M,y,W-M,y);y+=22;
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(16,185,129);doc.text('TOTAL',M,y);doc.text(new Intl.NumberFormat('fr-FR').format(total)+' Ar',W-M,y,{align:'right'});
-  y+=40;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(120);doc.text('Merci - '+payConfig.seller,W/2,y,{align:'center'});
+y+=40;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(120);doc.text('Merci - '+payConfig.seller,W/2,y,{align:'center'});
   doc.save('recu-'+recId+'.pdf');
 }
 function listenSales(){
@@ -827,25 +813,11 @@ document.getElementById('exportCsvBtn').onclick=()=>{
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ventes-omnistock.csv';a.click();URL.revokeObjectURL(url);
   toast('📄 CSV exporté');
 };
-  document.getElementById('expireBtn').onclick=async()=>{
-  if(!window.editingId)return;
-  const p=productsCache.find(x=>x.id===window.editingId);if(!p)return;
-  if(!p.stock){toast('Stock déjà à 0');return;}
-  if(!confirm('Sortir '+p.stock+' '+(p.unit||'pcs')+' de '+p.name+' comme PÉRIMÉ (perte) ?'))return;
-  const loss=(p.purchasePrice||0)*p.stock;
-  try{
-    await db.collection('products').doc(p.id).update({stock:0});
-    logMove('expiry',p.name,-p.stock,'Périmé — perte '+fmt(loss),loss);
-    document.getElementById('editModal').classList.remove('on');
-    toast('⏳ Sortie périmé (perte '+fmt(loss)+')');
-  }catch(e){toast('❌ '+e.message);}
-};
 window.openEdit=(id)=>{
   const p=productsCache.find(x=>x.id===id);if(!p)return;
   window.editingId=id;
   document.getElementById('eName').value=p.name||'';
   document.getElementById('eCode').value=p.code||'';
-  document.getElementById('eExpiry').value=p.expiry?new Date(p.expiry).toISOString().slice(0,10):'';
   document.getElementById('eCat').value=p.category||'';
   document.getElementById('ePurchasePrice').value=p.purchasePrice||'';
   document.getElementById('ePrice').value=p.price||'';
@@ -866,7 +838,6 @@ document.getElementById('saveEditBtn').onclick=async()=>{
     await db.collection('products').doc(window.editingId).update({
       name:document.getElementById('eName').value.trim(),
       code:document.getElementById('eCode').value.trim().toUpperCase(),
-      expiry:document.getElementById('eExpiry').value?new Date(document.getElementById('eExpiry').value).getTime():0,
       category:document.getElementById('eCat').value.trim(),
       purchasePrice:pp,price:sp,
       stock:Number(document.getElementById('eStock').value),
