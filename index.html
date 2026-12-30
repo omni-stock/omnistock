@@ -364,7 +364,7 @@ auth.onAuthStateChanged(async user=>{
   showScreen('appScreen');applyRole();updatePlanBadge();listenAll();switchTab('stock');
 });
 $('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value,$('password').value);}catch(e){toast('❌ '+e.message);}};
-$('signupBtn').onclick=async()=>{try{await auth.createUserWithEmailAndPassword($('email').value,$('password').value);toast('✅ Compte créé');}catch(e){toast('❌ '+e.message);}};
+$('signupBtn').onclick=async()=>{const em=$('email').value.trim(),pw=$('password').value;if($('hp_field')&&$('hp_field').value)return toast('❌ Requête refusée');if(!em){need('email');return toast('📧 Remplis d\'abord l\'email');}if(!pw){need('password');return toast('🔒 Remplis le mot de passe');}if(Date.now()-(+localStorage.getItem('omni_last_signup')||0)<30000)return toast('⏳ Patiente 30 s');localStorage.setItem('omni_last_signup',Date.now());try{await auth.createUserWithEmailAndPassword(em,pw);toast('✅ Compte créé');}catch(e){toast('❌ '+e.message);}};
 $('googleBtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast('❌ '+e.message));
 $('logoutBtn').onclick=()=>auth.signOut();
 function listenAll(){
