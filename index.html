@@ -381,7 +381,8 @@ function listenAll(){
   unsubs.push(own(db.collection('returns')).onSnapshot(s=>{RT=s.docs.map(d=>({id:d.id,...d.data()}));RT.sort((a,b)=>(b.date||0)-(a.date||0));renderAll();},e=>{}));
   unsubs.push(own(db.collection('team')).onSnapshot(s=>{TEAM=s.docs.map(d=>({id:d.id,...d.data()}));renderAll();},e=>{}));
 }
-function renderAll(){updatePlanBadge();applyRole();renderStats();renderCats();renderProducts();renderCart();renderClientSelect();renderSales();renderCaisse();renderClients();renderAchats();renderDep();renderProfit();renderMov();renderTeam();renderPred();if(!$('viewProfit').classList.contains('hidden'))drawChart();}
+let _raf=0;function renderAll(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;renderNow();});}
+function renderNow(){updatePlanBadge();applyRole();renderStats();renderCats();renderProducts();renderCart();renderClientSelect();renderSales();renderCaisse();renderClients();renderAchats();renderDep();renderProfit();renderMov();renderTeam();renderPred();if(!$('viewProfit').classList.contains('hidden'))drawChart();}
 function expiryBadge(p){if(!p.expiry)return '';const d=Math.ceil((p.expiry-Date.now())/DAY);if(d<0)return '<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:3px">🔴 Périmé depuis '+Math.abs(d)+'j</div>';if(d<=7)return '<div style="font-size:11px;color:var(--warn);font-weight:700;margin-top:3px">⏳ Périme dans '+d+'j</div>';return '<div style="font-size:11px;color:var(--muted);margin-top:3px">📅 '+new Date(p.expiry).toLocaleDateString('fr-FR')+'</div>';}
 function filtered(){
   let l=P.slice();const q=F.q.trim().toLowerCase();
@@ -498,8 +499,10 @@ window.confirmPay=async()=>{
     if(!openSess)toast('💡 Ouvre la caisse pour suivre le cash');
   }catch(e){toast('❌ '+e.message);}
 };
-function makePDF(s){
+function loadPDF(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+async function makePDF(s){
   try{
+    await loadPDF();
     const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'pt',format:'a4'});const M=40,W=595;let y=60;
     d.setFont('helvetica','bold');d.setFontSize(20);d.setTextColor(224,127,0);d.text(cfg.seller.toUpperCase(),M,y);
     d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(90);d.text('Recu '+s.rid+' — '+new Date(s.date).toLocaleString('fr-FR'),M,y+16);
@@ -740,6 +743,24 @@ $('scanBtn').onclick=async()=>{
   }catch(e){toast('Caméra refusée — saisis le code');}
 };
 window.applyManualScan=()=>{const c=$('scanManual').value.trim();if(!c)return toast('Code vide');F.q=c;$('q').value=c;renderProducts();closeModal();toast('🔍 Recherche '+c);};
+(function(){
+  try{
+    var hp=document.createElement('input');hp.id='hp_field';hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.style.cssText='position:absolute;left:-9999px';var card=document.querySelector('#authScreen .card');if(card)card.appendChild(hp);
+    var lk=document.createElement('a');lk.href='confidentialite.html';lk.textContent='🔒 Confidentialité';lk.style.cssText='position:fixed;left:14px;bottom:14px;z-index:50;font-size:11px;color:var(--muted);text-decoration:none;background:var(--overlay);border:1px solid var(--border);padding:6px 10px;border-radius:999px';document.body.appendChild(lk);
+    function sid(){var s=sessionStorage.getItem('omni_sid');if(!s){s=Math.random().toString(36).slice(2,12);sessionStorage.setItem('omni_sid',s);}return s;}
+    function logVisit(){if(sessionStorage.getItem('omni_visit_logged'))return;sessionStorage.setItem('omni_visit_logged','1');try{db.collection('visits').add({page:'app',ts:Date.now(),sid:sid(),lang:(navigator.language||'').slice(0,12),w:screen.width||0,ref:(document.referrer||'').slice(0,120)});}catch(e){}}
+    var c=null;try{c=localStorage.getItem('omni_consent');}catch(e){}
+    if(c==='1'){logVisit();return;}
+    if(c==='0')return;
+    var b=document.createElement('div');b.style.cssText='position:fixed;left:12px;right:12px;bottom:52px;z-index:95;background:var(--overlay);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 14px 40px rgba(0,0,0,.5)';
+    b.innerHTML='<span style="flex:1;min-width:160px">📊 Mesure d\'audience anonyme (pages vues) pour améliorer OmniStock. Aucune publicité, aucune revente. <a href="confidentialite.html" style="color:var(--cyan)">En savoir plus</a></span>';
+    var no=document.createElement('button');no.textContent='Refuser';no.className='hbtn';
+    var yes=document.createElement('button');yes.textContent='Accepter';yes.className='hbtn';yes.style.borderColor='var(--amber)';yes.style.color='var(--amber)';
+    no.onclick=function(){try{localStorage.setItem('omni_consent','0');}catch(e){}b.remove();};
+    yes.onclick=function(){try{localStorage.setItem('omni_consent','1');}catch(e){}b.remove();logVisit();};
+    b.appendChild(no);b.appendChild(yes);document.body.appendChild(b);
+  }catch(e){}
+})();
 renderAll();
 </script>
 </body>
