@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniStock — Modes d'emploi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{--bg:#0b1220;--surface:#141d31;--overlay:#1c2942;--amber:#ff9a1f;--amber-d:#e07f00;--violet:#8b5cf6;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--cyan:#22d3ee;--ink:#f4f7fb;--muted:#93a9c2;--border:#2a3a58}
+body{background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+.cover{text-align:center;padding:34px 16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(160deg,var(--surface),var(--bg));margin-bottom:18px}
+.cover h1{font-size:26px;margin:10px 0 4px}
+.cover .sub{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.mcard{border:1px solid var(--border);border-radius:16px;padding:18px;background:var(--surface)}
+.mcard h2{font-size:17px;margin-bottom:6px}
+.mcard p{font-size:12px;color:var(--muted);margin-bottom:12px}
+.btn{display:inline-block;width:100%;text-align:center;padding:12px;border:none;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;margin-top:6px;text-decoration:none}
+.btn-a{background:linear-gradient(135deg,var(--amber),var(--amber-d));color:#241300}
+.btn-v{background:linear-gradient(135deg,var(--violet),#6d28d9);color:#fff}
+.btn-g{background:var(--overlay);color:var(--ink);border:1px solid var(--border)}
+.manual{border-top:3px solid var(--amber);padding-top:8px;margin-top:26px}
+.manual.admin{border-top-color:var(--violet)}
+.manual h1{font-size:23px;margin:14px 0 2px}
+.manual .ver{color:var(--muted);font-size:12px;margin-bottom:14px}
+.manual h2{font-size:18px;margin:26px 0 10px;padding:8px 12px;border-radius:10px;background:var(--overlay);border-left:4px solid var(--amber)}
+.manual.admin h2{border-left-color:var(--violet)}
+.manual h3{font-size:14px;margin:14px 0 6px;color:var(--amber)}
+.manual.admin h3{color:var(--violet)}
+.manual p,.manual li{font-size:13.5px}
+.manual ul,.manual ol{margin:6px 0 10px 20px}
+.manual li{margin-bottom:5px}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0;background:var(--surface);font-size:13px}
+.box.tip{border-color:rgba(34,197,94,.4)}
+.box.warn{border-color:rgba(239,68,68,.4)}
+.box b.lab{display:inline-block;font-size:10px;letter-spacing:.6px;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.tip b.lab{background:rgba(34,197,94,.16);color:var(--green)}
+.warn b.lab{background:rgba(239,68,68,.16);color:var(--red)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+th,td{border:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--overlay)}
+.toc{columns:2;font-size:12.5px;margin:10px 0 6px}
+@media(max-width:640px){.toc{columns:1}}
+.toc a{color:var(--cyan);text-decoration:none;display:block;margin-bottom:4px}
+.step{counter-reset:s}
+.step li{list-style:none;position:relative;padding-left:30px;margin-bottom:7px}
+.step li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#241300;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
+.manual.admin .step li::before{background:var(--violet);color:#fff}
+kbd{background:var(--overlay);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:12px}
+@media print{
+ body{background:#fff;color:#000}
+ .no-print{display:none!important}
+ .wrap{max-width:100%;padding:0}
+ body.print-app #manualAdmin{display:none!important}
+ body.print-admin #manualApp{display:none!important}
+ .manual{border-top:none;margin:0;padding:0}
+ .manual h1{font-size:22px;color:#000}
+ .manual h2{background:#f2f2f2;color:#000;border-left:4px solid #444;page-break-after:avoid;font-size:16px;margin:18px 0 8px}
+ .manual h3{color:#000;page-break-after:avoid}
+ .manual p,.manual li,td,th{color:#000;font-size:11.5px}
+ .box{background:#fafafa;border:1px solid #bbb;page-break-inside:avoid}
+ .tip b.lab{background:#e6f4e6;color:#1a7f37}.warn b.lab{background:#fde8e8;color:#b91c1c}
+ th{background:#eee}
+ .step li::before{background:#444;color:#fff}
+ .toc{display:none}
+ .cover{display:none}
+ h2{page-break-before:auto}
+ .pb{page-break-before:always}
+ @page{margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="cover no-print">
+  <div style="font-size:40px">📦</div>
+  <h1>OmniStock — Modes d'emploi</h1>
+  <div class="sub">Documentation officielle · App vendeurs + Console Fondateur · Version 3</div>
+</div>
+<div class="cards no-print">
+  <div class="mcard"><h2>📘 Manuel OmniStock</h2><p>Pour les vendeurs, gérants et propriétaires de boutique. Chaque fonction expliquée pas à pas.</p>
+    <a class="btn btn-g" href="#manualApp">📖 Lire</a>
+    <button class="btn btn-a" onclick="pdf('app')">📥 Télécharger en PDF</button></div>
+  <div class="mcard"><h2>👑 Manuel Console Fondateur</h2><p>Réservé au propriétaire de la plateforme : vendeurs, paiements, plans, statistiques.</p>
+    <a class="btn btn-g" href="#manualAdmin">📖 Lire</a>
+    <button class="btn btn-v" onclick="pdf('admin')">📥 Télécharger en PDF</button></div>
+</div>
+<div class="box tip no-print"><b class="lab">ASTUCE PDF</b><br>Appuie sur « Télécharger en PDF » → dans la fenêtre d'impression choisis la destination <b>Enregistrer au format PDF</b> → Enregistrer. Le fichier arrive dans tes Téléchargements.</div>
+
+<section class="manual" id="manualApp">
+<h1>📘 Manuel OmniStock — Application de gestion</h1>
+<div class="ver">Pour : vendeurs · gérants · propriétaires de boutique · omni-stock.github.io/omnistock/</div>
+<div class="toc">
+<a href="#a1">1. Prise en main & compte</a><a href="#a2">2. Onglet Stock</a><a href="#a3">3. Vendre & encaisser</a><a href="#a4">4. Caisse & rapport Z</a><a href="#a5">5. Clients & crédits</a><a href="#a6">6. Achats & fournisseurs</a><a href="#a7">7. Dépenses</a><a href="#a8">8. Bénéfices</a><a href="#a9">9. Mouvements</a><a href="#a10">10. Équipe & rôles</a><a href="#a11">11. Réglages & plans</a><a href="#a12">12. Dépannage</a>
+</div>
+
+<h2 id="a1">1. Prise en main & compte</h2>
+<h3>Créer un compte</h3>
+<ol class="step"><li>Ouvre l'app → <b>Créer un compte</b>.</li><li>Saisis email + mot de passe. Si un champ est vide, il clignote en rouge : remplis-le d'abord.</li><li>Ou utilise <b>Continuer avec Google</b>.</li></ol>
+<h3>Se connecter / se déconnecter</h3>
+<ol class="step"><li>Email + mot de passe → <b>Connexion</b>.</li><li>Bouton <b>Déconnexion</b> en haut pour sortir.</li></ol>
+<div class="box"><b class="lab">RÔLES</b><br><b>Propriétaire</b> : tout. <b>Gérant</b> : tout sauf équipe & abonnement. <b>Vendeur</b> : vendre, voir stock/clients, ouvrir/fermer la caisse. Le badge violet en haut indique ton rôle.</div>
+<h3>Les 9 onglets</h3>
+<table><tr><th>Onglet</th><th>Sert à</th></tr>
+<tr><td>📦 Stock</td><td>Produits, ajout, recherche, vente rapide, inventaire</td></tr>
+<tr><td>🧾 Ventes</td><td>Historique, reçus, retours, export CSV</td></tr>
+<tr><td>💰 Caisse</td><td>Ouvrir/fermer la journée, rapport Z, rapport WhatsApp</td></tr>
+<tr><td>👥 Clients</td><td>Fiches, remises, crédits (dettes), relances</td></tr>
+<tr><td>🚚 Achats</td><td>Fournisseurs, réapprovisionnement, prix d'achat</td></tr>
+<tr><td>💸 Dépenses</td><td>Loyer, transport… pour le bénéfice NET</td></tr>
+<tr><td>📊 Bénéfices</td><td>Gain réel, graphique, top rentables, marges faibles</td></tr>
+<tr><td>🔄 Mouvements</td><td>Journal de tout ce qui bouge (traçabilité)</td></tr>
+<tr><td>🛡 Équipe</td><td>Inviter vendeurs/gérants (plan Business)</td></tr></table>
+
+<h2 id="a2">2. Onglet Stock</h2>
+<h3>Les 3 compteurs</h3>
+<ul><li><b>Produits</b> : nombre de références.</li><li><b>Valeur stock</b> : prix de vente × quantité, total.</li><li><b>Stock faible</b> : produits sous le seuil (réglable dans ⚙️).</li></ul>
+<h3>Ajouter un produit</h3>
+<ol class="step"><li>Remplis <b>Nom</b>, <b>Code (SKU)</b> optionnel, <b>Catégorie</b>.</li><li><b>Prix d'achat</b> (ce que tu paies) et <b>Prix de vente</b> (ce que le client paie). La marge % s'affiche sur la carte.</li><li><b>Quantité</b> + <b>Unité</b> (pièce, kg, L, sac, carton…).</li><li><b>Péremption</b> optionnelle : date limite. <b>Code-barres</b> optionnel.</li><li><b>Enregistrer le produit</b>. Si le même nom+catégorie existe, le stock s'additionne au lieu de créer un doublon.</li></ol>
+<div class="box tip"><b class="lab">BON À SAVOIR</b><br>Badge <span style="color:var(--warn)">⏳ Périme dans Xj</span> si ≤ 7 jours ; <span style="color:var(--red)">🔴 Périmé</span> si date dépassée ; 📅 sinon. Le tri « Péremption ↑ (FEFO) » met les plus urgents en premier : vends-les d'abord.</div>
+<h3>Rechercher / filtrer / trier</h3>
+<ul><li>🔍 cherche par nom, code ou code-barres. 📷 scanne avec la caméra (ou saisis le code).</li><li>Filtre par catégorie ; tri : récents, nom, stock ↑, marge ↓, valeur ↓, péremption ↑.</li></ul>
+<h3>Les boutons d'une carte produit</h3>
+<table><tr><th>Bouton</th><th>Action</th></tr>
+<tr><td>🛒</td><td>Ouvre la modale de vente (stepper − / +, raccourcis 1·5·10·Max, total en direct)</td></tr>
+<tr><td>+ / −</td><td>Ajuste le stock de 1 (journalisé)</td></tr>
+<tr><td>✏️</td><td>Modifie tout le produit + bouton « Sortie périmé »</td></tr>
+<tr><td>🗑</td><td>Supprime (confirmation, puis « Annuler » possible)</td></tr></table>
+<h3>Sortie périmé (perte)</h3>
+<ol class="step"><li>✏️ sur le produit → <b>⏳ Sortie périmé (perte)</b>.</li><li>Confirme : le stock passe à 0 et la perte (prix d'achat × quantité) est enregistrée.</li><li>La perte réduit ton bénéfice NET et apparaît dans Mouvements.</li></ol>
+<h3>Inventaire physique (comptage)</h3>
+<ol class="step"><li>Bouton <b>📋 Inventaire physique</b>.</li><li>Pour chaque produit, saisis la quantité réellement comptée.</li><li>Choisis le motif (casse, vol, erreur…) → <b>Valider le comptage</b>.</li><li>Seuls les écarts ajustent le stock ; chaque écart est journalisé et valorisé.</li></ol>
+<h3>Prévisions de réappro</h3>
+<p>Basées sur tes ventes des 7 derniers jours : ⚠️ Commander (&lt; 3 j de stock), 🟠 Bientôt (&lt; 7 j), ✅ OK. Le bouton 📥 Commander pré-remplit un achat.</p>
+
+<h2 id="a3">3. Vendre & encaisser</h2>
+<h3>Le panier</h3>
+<ol class="step"><li>🛒 sur un produit → choisis la quantité → <b>Ajouter au panier</b>.</li><li>Le bloc « Vente en cours » apparaît : choisis un <b>Client</b> (ou « Client de passage »), son WhatsApp se remplit seul.</li><li><b>Remise (Ar)</b> : montant déduit. Si le client a une remise habituelle %, elle est pré-remplie.</li><li><b>Total</b> = brut ; <b>Net à payer</b> = après remise.</li></ol>
+<h3>Encaisser</h3>
+<ol class="step"><li><b>💳 Encaisser</b> → choisis le mode : <b>MVola</b>, <b>Orange Money</b>, <b>Espèces</b>, ou <b>Crédit</b> (si un client est choisi).</li><li>Suis les instructions (numéro + montant) puis <b>✅ Paiement reçu</b>.</li><li>Le stock baisse, la vente est enregistrée, le reçu PDF se télécharge (plans payants).</li></ol>
+<div class="box warn"><b class="lab">CRÉDIT</b><br>« Crédit » = le client prend maintenant et paiera plus tard. La dette apparaît sur sa fiche (onglet Clients). N'utilise crédit que pour un client enregistré.</div>
+<h3>Facture WhatsApp & reçu PDF</h3>
+<ul><li><b>📱 Facture WhatsApp</b> (panier) envoie le détail au client sans encaisser.</li><li>Après vente : 🧾 re-télécharge le PDF, 📱 renvoie la facture par WhatsApp.</li></ul>
+<h3>Retours & avoirs (onglet Ventes)</h3>
+<ol class="step"><li>Sur une vente → <b>↩️</b>.</li><li>Saisis la quantité retournée par produit.</li><li>État : <b>Bon → stock</b> (remis en rayon) ou <b>Abîmé → perte</b>.</li><li>Coche <b>Rembourser</b> + montant si tu rends l'argent.</li><li><b>Valider le retour</b> : stock, perte et remboursement sont journalisés ; le bénéfice NET est ajusté.</li></ol>
+<h3>Export CSV</h3>
+<p>Onglet Ventes → <b>⬇️ CSV</b> (plans payants) : date, reçu, client, vendeur, produit, quantité, prix, remise, net, paiement, statut. Ouvrable dans Excel.</p>
+
+<h2 id="a4">4. Caisse & rapport Z</h2>
+<h3>Ouvrir la caisse</h3>
+<ol class="step"><li>Onglet 💰 Caisse → <b>🔓 Ouvrir la caisse</b>.</li><li>Saisis le <b>fond de caisse</b> (cash dans le tiroir au départ).</li><li>Toutes les ventes de la journée se rattachent à la session.</li></ol>
+<h3>Fermer & rapport Z (anti-écart)</h3>
+<ol class="step"><li><b>🔒 Fermer la caisse</b>.</li><li>L'app calcule le <b>cash attendu</b> = fond + ventes en espèces (MVola/OM/crédit ne sont pas dans le tiroir).</li><li>Compte le cash réel et saisis-le.</li><li><b>Fermer & générer Z</b> : l'<b>écart</b> = compté − attendu. 0 = parfait ; négatif = manque ; positif = surplus.</li><li>🧾 Z imprimable ; 📤 envoi WhatsApp.</li></ol>
+<div class="box tip"><b class="lab">ASTUCE</b><br>Fais le Z chaque soir. Un écart négatif répétitif = fuite à surveiller. Les sessions précédentes restent listées avec leur écart.</div>
+<h3>Rapport du jour WhatsApp</h3>
+<p><b>📤 Rapport du jour</b> : aperçu (CA, cash, crédit, dépenses, pertes, bénéfice NET, stock faible, péremption) puis numéro WhatsApp → envoi. Une bannière propose d'envoyer le rapport d'hier si oublié.</p>
+</section>
+<section class="manual" id="manualApp2" style="border-top:none;margin-top:0">
+<h2 id="a5">5. Clients & crédits (dettes)</h2>
+<h3>Créer un client</h3>
+<ol class="step"><li>Onglet 👥 Clients → <b>➕ Nouveau client</b>.</li><li>Nom, WhatsApp, <b>remise habituelle %</b>, note.</li><li>Enregistrer.</li></ol>
+<h3>Lire la fiche</h3>
+<ul><li>👁 ouvre la fiche : téléphone, remise, <b>dette actuelle</b>, liste des ventes à crédit.</li><li>💵 <b>Payé</b> marque un crédit comme remboursé.</li><li>📱 <b>Relance WhatsApp</b> envoie un message poli listant les dettes et le total.</li></ul>
+<h3>Les 3 compteurs</h3>
+<ul><li><b>Clients</b> : nombre de fiches.</li><li><b>Crédits en cours</b> : total dû.</li><li><b>Crédits remboursés</b> : total déjà récupéré.</li></ul>
+<div class="box tip"><b class="lab">FIDÉLISATION</b><br>La remise % s'applique automatiquement au panier quand tu choisis ce client. Idéal pour les habitués.</div>
+
+<h2 id="a6">6. Achats & fournisseurs</h2>
+<h3>Fournisseurs</h3>
+<ol class="step"><li>🚚 Achats → <b>➕ Fournisseur</b> : nom, téléphone, note.</li><li>📥 Acheter pré-remplit un achat pour ce fournisseur.</li></ol>
+<h3>Enregistrer un achat / réappro</h3>
+<ol class="step"><li><b>➕ Nouvel achat</b> → choisis le fournisseur.</li><li>Par ligne : produit, quantité, <b>coût d'achat unitaire</b>. ➕ Ligne pour ajouter.</li><li><b>Enregistrer l'achat</b> : le stock augmente ET le prix d'achat du produit est mis à jour (marge vraie).</li><li>Chaque entrée est journalisée (type 📥 Achat).</li></ol>
+<div class="box"><b class="lab">MARGE VRAIE</b><br>Si ton prix d'achat change, mets-le à jour ici : tes bénéfices et marges faibles seront recalculés correctement.</div>
+
+<h2 id="a7">7. Dépenses / charges</h2>
+<ol class="step"><li>💸 Dépenses → <b>➕ Dépense</b>.</li><li>Libellé, catégorie (Loyer, Transport, Salaires, Électricité/eau, Emballage, Autre), montant, date, note.</li><li>Enregistrer. 🗑 supprime (confirmation).</li></ol>
+<p>Les compteurs montrent dépenses du jour / du mois / nombre d'écritures. Ces montants sont déduits du <b>bénéfice NET</b>.</p>
+
+<h2 id="a8">8. Bénéfices (le gain réel)</h2>
+<h3>Comment le NET est calculé</h3>
+<table><tr><th>Élément</th><th>Effet</th></tr>
+<tr><td>Marge brute des ventes (vente − achat)</td><td>+ </td></tr>
+<tr><td>Remboursements clients (retours)</td><td>−</td></tr>
+<tr><td>Pertes : périmés + retours abîmés</td><td>−</td></tr>
+<tr><td>Dépenses / charges</td><td>−</td></tr></table>
+<h3>Le graphique 7 jours</h3>
+<ul><li>Barres orange = bénéfice NET/jour (rouge si négatif).</li><li>Ligne bleue = CA/jour. Lis les deux pour voir si tu vends beaucoup mais gagnes peu.</li></ul>
+<h3>Top rentables & marges faibles</h3>
+<ul><li><b>Top produits rentables</b> : ceux qui rapportent le plus de marge.</li><li><b>Marges faibles (&lt; 10 %)</b> : produits à renégocier ou augmenter.</li></ul>
+
+<h2 id="a9">9. Mouvements (traçabilité)</h2>
+<p>Journal de TOUT : ➕ entrée, 🛒 vente, 📥 achat,  inventaire, ️ retour, 💔 retour abîmé, ⏳ périmé, ✏️ modif, 🗑 suppression, 💰 caisse, 💵 paiement crédit. Chaque ligne montre qui (email), quoi, quand, et la valeur de perte le cas échéant.</p>
+<ul><li>Filtre par type pour enquêter (ex. uniquement ⏳ périmés).</li><li>Compteurs : mouvements, ventes, <b>pertes valorisées</b>.</li></ul>
+<div class="box tip"><b class="lab">ANTI-VOL</b><br>Compare le journal avec le rapport Z. Toute sortie non expliquée est visible ici.</div>
+
+<h2 id="a10">10. Équipe & rôles (plan Business)</h2>
+<ol class="step"><li>🛡 Équipe → <b>➕ Inviter</b>.</li><li>Saisis l'<b>email exact</b> que la personne utilisera pour se connecter, son nom, son rôle.</li><li>Quand elle se connecte avec cet email, elle rejoint TA boutique avec ce rôle.</li><li>⏸ désactive / ▶ réactive ; 🗑 retire.</li></ol>
+<table><tr><th>Rôle</th><th>Droits</th></tr>
+<tr><td>Vendeur</td><td>Vendre, voir stock/clients, caisse. Pas d'ajout/édition/suppression produit, pas d'achats/dépenses/bénéfices/équipe.</td></tr>
+<tr><td>Gérant</td><td>Tout sauf équipe & changement de plan.</td></tr>
+<tr><td>Propriétaire</td><td>Tout, y compris équipe, plan, console fondateur.</td></tr></table>
+
+<h2 id="a11">11. Réglages & plans</h2>
+<h3>⚙️ Paramètres</h3>
+<ul><li>Nom de la boutique (apparaît sur reçus/rapports).</li><li>N° MVola & Orange Money (affichés au client pour payer).</li><li>Seuil stock faible ; WhatsApp des rapports.</li><li><b>⬇️ Sauvegarde JSON</b> : exporte toutes tes données.</li></ul>
+<h3>Plans</h3>
+<table><tr><th>Plan</th><th>Prix</th><th>Inclus</th></tr>
+<tr><td>Gratuit</td><td>0 Ar</td><td>9 produits, ventes/caisse/clients/achats/dépenses. Pas de PDF/CSV, pas d'équipe.</td></tr>
+<tr><td>Pro</td><td>15 000 Ar/mois</td><td>Produits illimités, PDF + CSV, toutes fonctions sauf équipe.</td></tr>
+<tr><td>Business</td><td>50 000 Ar/mois</td><td>Tout Pro + équipe multi-vendeurs.</td></tr></table>
+<p>Paiement par MVola → preuve par WhatsApp → activation par le fondateur sous 24 h.</p>
+
+<h2 id="a12">12. Dépannage</h2>
+<table><tr><th>Symptôme</th><th>Solution</th></tr>
+<tr><td>Écran noir au chargement</td><td>Une modification a cassé le code : restaure ta sauvegarde ou fais Revert du dernier commit.</td></tr>
+<tr><td>« Limite gratuite atteinte »</td><td>Passe Pro, ou supprime des produits pour rester ≤ 9.</td></tr>
+<tr><td>Pas de PDF</td><td>Plan Gratuit : passe Pro. Sinon autorise les téléchargements.</td></tr>
+<tr><td>WhatsApp ne s'ouvre pas</td><td>Numéro manquant/invalide ; format 034… converti automatiquement en 261…</td></tr>
+<tr><td>Stock insuffisant</td><td>La quantité demandée dépasse le stock restant (panier inclus).</td></tr>
+<tr><td>Données à sauvegarder</td><td>⚙️ → ️ Sauvegarde JSON, régulièrement.</td></tr></table>
+<div class="box warn"><b class="lab">RÈGLE D'OR</b><br>Avant toute modification du code : garde une copie de index.html. Après : teste. En cas de casse : Revert. Tes données Firebase ne sont jamais perdues par une casse du code.</div>
+</section>
+<section class="manual admin" id="manualAdmin">
+<h1>👑 Manuel Console Fondateur</h1>
+<div class="ver">Réservé au propriétaire de la plateforme · omni-stock.github.io/omnistock/admin.html</div>
+<div class="toc">
+<a href="#b1">1. Accès & sécurité</a><a href="#b2">2. Tableau de bord</a><a href="#b3">3. Valider les paiements</a><a href="#b4">4. Gérer les vendeurs</a><a href="#b5">5. Fiche vendeur</a><a href="#b6">6. Vues & exports</a><a href="#b7">7. Dépannage</a>
+</div>
+
+<h2 id="b1">1. Accès & sécurité</h2>
+<ol class="step"><li>Ouvre <b>admin.html</b> (ou bouton 👑 Console dans l'app).</li><li>Connecte-toi avec l'email fondateur + mot de passe. Tout autre email est refusé.</li><li><b>👁 Mode démo</b> : interface remplie de données fictives pour t'entraîner sans risque.</li></ol>
+<div class="box warn"><b class="lab">SÉCURITÉ</b><br>La console donne accès à TOUTES les boutiques. Ne partage jamais ces identifiants. En cas de cession de l'app, l'email fondateur (codé dans le code et les règles) doit être transféré/retiré.</div>
+
+<h2 id="b2">2. Tableau de bord</h2>
+<table><tr><th>Compteur</th><th>Signification</th></tr>
+<tr><td>Vendeurs</td><td>Comptes boutiques inscrits</td></tr>
+<tr><td>Abonnés payants</td><td>Pro + Business actifs</td></tr>
+<tr><td>Revenu / mois</td><td>Pro×15 000 + Business×50 000 (MRR)</td></tr>
+<tr><td>Produits gérés</td><td>Total produits de toutes les boutiques</td></tr>
+<tr><td>Ventes totales / CA plateforme</td><td>Activité commerciale cumulée</td></tr>
+<tr><td>Crédits en cours</td><td>Dettes clients non remboursées (toutes boutiques)</td></tr>
+<tr><td>Caisses ouvertes</td><td>Sessions non clôturées maintenant</td></tr></table>
+<h3>Graphique plateforme</h3>
+<ul><li>Période 7 / 14 / 30 jours.</li><li>Barres empilées = inscriptions par plan (gris Gratuit, vert Pro, orange Business).</li><li>Ligne bleue = CA/jour ; ligne magenta = crédits/jour ; pointillés violet = inscriptions/jour.</li></ul>
+
+<h2 id="b3">3. Valider les paiements (le cœur)</h2>
+<p>Quand un vendeur paie et clique « J'ai payé », sa demande arrive dans <b>💳 Validation des paiements</b> (badge ⏳ PAIEMENT aussi sur sa ligne vendeur).</p>
+<ol class="step"><li>Vérifie la preuve reçue par WhatsApp (montant réel sur TON compte MVola, pas une capture).</li><li>Choisis la <b>durée</b> : 30 jours ou 1 an.</li><li><b>✅ Activer</b> : le plan du vendeur passe à Pro/Business immédiatement, avec date d'expiration. Un « Annuler » permet de revenir en arrière.</li><li><b>✉️ Confirmer</b> : ouvre un email pré-rempli (message aussi copié) pour prévenir le vendeur.</li><li><b>✕</b> rejette la demande (annulable).</li></ol>
+<div class="box tip"><b class="lab">BON RÉFLEXE</b><br>Active seulement après avoir vu l'argent réellement crédité. Le compteur « Abonnés payants » et le MRR se mettent à jour aussitôt.</div>
+
+<h2 id="b4">4. Gérer les vendeurs</h2>
+<ul><li>🔍 recherche par email ; filtre par plan ; tri : récents, CA ↓, produits ↓, crédits ↓, email.</li><li>⠿ glisse une ligne pour réordonner (ordre mémorisé).</li><li>Coche plusieurs lignes → barre d'actions groupées : <b>⭐ Pro</b>, <b>👑 Business</b>, <b>Gratuit</b> (avec Annuler).</li><li>👁 ouvre la fiche détaillée.</li></ul>
+
+<h2 id="b5">5. Fiche vendeur (tiroir latéral)</h2>
+<ul><li>UID, date d'inscription, plan + expiration, produits/ventes/CA, crédits, caisses ouvertes.</li><li>Boutons de plan directs (Gratuit/Pro/Business) avec Annuler.</li><li>✉️ Contacter (email).</li><li>Sections : 👥 Équipe, 💰 Caisses (avec écarts), 📒 Crédits, 📦 Produits, 🧾 Dernières ventes.</li></ul>
+<div class="box"><b class="lab">LECTURE</b><br>Un vendeur avec beaucoup de crédits et des écarts de caisse négatifs mérite un appel. La fiche te donne les preuves en un coup d'œil.</div>
+
+<h2 id="b6">6. Vues & exports</h2>
+<ul><li>💾 Vue / « + vue actuelle » : enregistre recherche+filtre+tri sous un nom ; clique une puce pour la réappliquer ; ✕ pour supprimer.</li><li>⬇️ CSV : exporte la liste filtrée (email, plan, inscrit, produits, ventes, CA, crédits, caisses).</li><li>🌓 thème clair/sombre ; ↻ recharge les données ; ← App retourne à l'application.</li></ul>
+
+<h2 id="b7">7. Dépannage console</h2>
+<table><tr><th>Symptôme</th><th>Solution</th></tr>
+<tr><td>404 en cliquant 👑 Console</td><td>admin.html absent : crée-le à la racine du dépôt.</td></tr>
+<tr><td>Connexion sans réaction</td><td>JavaScript cassé (script en double) : corrige ou recolle admin.html proprement.</td></tr>
+<tr><td>« Accès réservé au fondateur »</td><td>Tu es connecté avec un autre email : utilise l'email fondateur.</td></tr>
+<tr><td>Listes vides en mode réel</td><td>Vérifie que les règles Firestore autorisent le fondateur (isCreator) à lire/gérer.</td></tr>
+<tr><td>Une activation erronée</td><td>Utilise « Annuler » du toast, ou remets l'ancien plan dans la fiche.</td></tr></table>
+<div class="box warn"><b class="lab">RAPPEL</b><br>La console lit et écrit dans le même Firebase que l'app. Toute action (activation, plan groupé) est immédiate et visible par le vendeur. Agis en connaissance de cause.</div>
+</section>
+</div>
+<script>
+function pdf(which){document.body.classList.add(which==='app'?'print-app':'print-admin');setTimeout(function(){window.print();},60);}
+window.addEventListener('afterprint',function(){document.body.classList.remove('print-app','print-admin');});
+</script>
+</body>
+</html>
