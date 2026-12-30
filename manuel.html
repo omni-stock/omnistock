@@ -23,6 +23,16 @@ body{background:var(--bg);color:var(--ink);line-height:1.6}
 .btn-g{background:var(--overlay);color:var(--ink);border:1px solid var(--border)}
 .manual{border-top:3px solid var(--amber);padding-top:8px;margin-top:26px}
 .manual.admin{border-top-color:var(--violet)}
+#manualAdmin{display:none}
+body.doc-admin #manualApp,body.doc-admin #manualApp2{display:none!important}
+body.doc-admin.admin-ok #manualAdmin{display:block}
+body.doc-app .cover,body.doc-app .cards,body.doc-admin .cover,body.doc-admin .cards,body.doc-admin .box.tip.no-print{display:none!important}
+body.print-admin #manualApp2{display:none!important}
+.topbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.topbar .t{font-weight:800;font-size:14px;flex:1;min-width:140px}
+.gate{max-width:400px;margin:30px auto;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:22px}
+.gate input{width:100%;padding:11px;background:var(--overlay);border:1px solid var(--border);border-radius:10px;color:var(--ink);margin-bottom:8px;outline:none}
+.gate .err{color:var(--red);font-size:12px;min-height:16px;margin-top:8px}
 .manual h1{font-size:23px;margin:14px 0 2px}
 .manual .ver{color:var(--muted);font-size:12px;margin-bottom:14px}
 .manual h2{font-size:18px;margin:26px 0 10px;padding:8px 12px;border-radius:10px;background:var(--overlay);border-left:4px solid var(--amber)}
@@ -74,6 +84,9 @@ kbd{background:var(--overlay);border:1px solid var(--border);border-radius:6px;p
 </head>
 <body>
 <div class="wrap">
+<div class="topbar no-print" id="barApp"><span class="t">📘 Manuel OmniStock</span><a class="btn btn-g" style="width:auto;margin:0" href="index.html">← App</a><button class="btn btn-a" style="width:auto;margin:0" onclick="pdf('app')">📥 PDF</button></div>
+<div class="topbar no-print hidden" id="barAdmin"><span class="t">👑 Manuel Console Fondateur</span><a class="btn btn-g" style="width:auto;margin:0" href="admin.html">← Console</a><button class="btn btn-v" style="width:auto;margin:0" onclick="pdf('admin')">📥 PDF</button></div>
+<div class="gate no-print hidden" id="gate"><h2 style="font-size:18px;margin-bottom:6px">👑 Accès fondateur</h2><p style="font-size:12px;color:var(--muted);margin-bottom:12px">Ce manuel est réservé au propriétaire de la plateforme.</p><input id="gEm" type="email" placeholder="Email fondateur"><input id="gPw" type="password" placeholder="Mot de passe"><button class="btn btn-v" id="gBtn">Connexion</button><div class="err" id="gErr"></div><a href="manuel.html" style="color:var(--cyan);font-size:12px">← Manuel public</a></div>
 <div class="cover no-print">
   <div style="font-size:40px">📦</div>
   <h1>OmniStock — Modes d'emploi</h1>
@@ -273,6 +286,24 @@ kbd{background:var(--overlay);border:1px solid var(--border);border-radius:6px;p
 <script>
 function pdf(which){document.body.classList.add(which==='app'?'print-app':'print-admin');setTimeout(function(){window.print();},60);}
 window.addEventListener('afterprint',function(){document.body.classList.remove('print-app','print-admin');});
+(function(){
+  var admin=new URLSearchParams(location.search).get('doc')==='admin';
+  document.body.classList.add(admin?'doc-admin':'doc-app');
+  document.getElementById('barApp').classList.toggle('hidden',admin);
+  if(!admin)return;
+  var gate=document.getElementById('gate'),bar=document.getElementById('barAdmin');
+  var CREATOR='rahaingomalalasynah@gmail.com';
+  var cfg={apiKey:"AIzaSyDlhafAZnLDgf2QNvDdZV_GYetTxoRLDFc",authDomain:"omnistock-7f8d6.firebaseapp.com",projectId:"omnistock-7f8d6",storageBucket:"omnistock-7f8d6.firebasestorage.app",messagingSenderId:"223812058230",appId:"1:223812058230:web:3498a2a33cc64ba32af357"};
+  function loadSeq(urls,done){if(!urls.length)return done();var s=document.createElement('script');s.src=urls[0];s.onload=function(){loadSeq(urls.slice(1),done);};s.onerror=function(){document.getElementById('gErr').textContent='❌ Réseau : réessaie';};document.head.appendChild(s);}
+  loadSeq(['https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js'],function(){
+    firebase.initializeApp(cfg);
+    firebase.auth().onAuthStateChanged(function(u){
+      if(u&&u.email===CREATOR){gate.classList.add('hidden');bar.classList.remove('hidden');document.body.classList.add('admin-ok');}
+      else{gate.classList.remove('hidden');bar.classList.add('hidden');document.body.classList.remove('admin-ok');if(u)firebase.auth().signOut();}
+    });
+    document.getElementById('gBtn').onclick=function(){document.getElementById('gErr').textContent='';firebase.auth().signInWithEmailAndPassword(document.getElementById('gEm').value.trim(),document.getElementById('gPw').value).catch(function(e){document.getElementById('gErr').textContent='❌ '+e.message;});};
+  });
+})();
 </script>
 </body>
 </html>
