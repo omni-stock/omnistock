@@ -380,7 +380,7 @@ $('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('ema
 function need(id){const el=$(id);el.classList.remove('need');void el.offsetWidth;el.classList.add('need');el.focus();setTimeout(()=>el.classList.remove('need'),3200);}
 $('email').addEventListener('input',()=>$('email').classList.remove('need'));
 $('password').addEventListener('input',()=>$('password').classList.remove('need'));
-$('signupBtn').onclick=async()=>{const em=$('email').value.trim(),pw=$('password').value;if(!em){need('email');return toast('📧 Remplis d\'abord l\'email');}if(!pw){need('password');return toast('🔒 Remplis le mot de passe');}try{await auth.createUserWithEmailAndPassword(em,pw);toast('✅ Compte créé');}catch(e){toast('❌ '+e.message);}};
+$('signupBtn').onclick=async()=>{const em=$('email').value.trim(),pw=$('password').value;if($('hp_field')&&$('hp_field').value)return toast('❌ Requête refusée');if(!em){need('email');return toast('📧 Remplis d\'abord l\'email');}if(!pw){need('password');return toast('🔒 Remplis le mot de passe');}if(Date.now()-(+localStorage.getItem('omni_last_signup')||0)<30000)return toast('⏳ Patiente 30 s');localStorage.setItem('omni_last_signup',Date.now());try{await auth.createUserWithEmailAndPassword(em,pw);toast('✅ Compte créé');}catch(e){toast('❌ '+e.message);}};
 $('googleBtn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast('❌ '+e.message));
 $('logoutBtn').onclick=()=>auth.signOut();
 function listenAll(){
